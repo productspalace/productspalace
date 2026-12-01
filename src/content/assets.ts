@@ -26,6 +26,39 @@ export type VideoAsset = {
   poster: ImageAsset
 }
 
+/* -------------------------------------------------------------------------- */
+/* Brand identity (see /asset-manifest.md, "Brand")                            */
+/* -------------------------------------------------------------------------- */
+
+export type BrandImage = { src: string; width: number; height: number }
+
+/**
+ * Official Products Palace artwork. `public/logo.png` and `public/favicon.png` are
+ * the supplied masters (500×500 transparent canvases). The page uses copies with
+ * the empty transparent margin trimmed off (artwork, colours and proportions
+ * untouched), so the logo can be sized and aligned by its visible edges.
+ *
+ * Also read by vite.config.ts, which writes these values into the HTML partials
+ * (favicon links, loader logo), so every brand path lives here.
+ */
+export const brandAssets = {
+  /** Supplied masters (source of truth for every derivative below). */
+  master: { logo: '/logo.png', favicon: '/favicon.png' },
+  /** Full lock-up: gold arch + black "PRODUCTS PALACE / LIMITED". For light surfaces only. */
+  logo: { src: '/assets/brand/logo-lockup.png', width: 495, height: 115 } satisfies BrandImage,
+  /** Gold arch symbol alone (trimmed from favicon.png). Reads on light and dark surfaces. */
+  mark: { src: '/assets/brand/logo-mark.png', width: 433, height: 350 } satisfies BrandImage,
+  /**
+   * PENDING: an approved light/reversed lock-up for dark surfaces (transparent
+   * desktop header, footer). Until it exists those places show `mark`.
+   */
+  logoReversed: null as BrandImage | null,
+  /** Browser icons: the supplied favicon plus generated .ico and Apple touch derivatives. */
+  favicon: { png: '/favicon.png', ico: '/favicon.ico', appleTouch: '/apple-touch-icon.png' },
+  /** Bump when the brand icons change, so browsers drop cached favicons. */
+  version: '2',
+}
+
 const P = '/assets/placeholders'
 
 const img = (id: string, src: string, alt: string, width: number, height: number, position?: string): ImageAsset => ({

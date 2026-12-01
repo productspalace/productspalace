@@ -80,14 +80,14 @@ No colour, font or spacing tokens were added.
 
 | Component | File | Notes |
 | --- | --- | --- |
-| `Logo`, `LogoMark` | `src/components/ui/Logo.tsx` | Temporary brand artwork, `tone="light" | "dark"` |
+| `Logo`, `LogoMark` | `src/components/ui/Logo.tsx` | Official artwork from `brandAssets`; size with a height class. `tone="light"` (dark surfaces) shows the gold mark until a reversed lock-up exists |
 | `Icon` | `src/components/ui/Icon.tsx` | Arrows, close, play, pin, mail, phone, star, sparkle, diamond, quote, social glyphs |
 | `AssetImage` | `src/components/ui/AssetImage.tsx` | Renders an `ImageAsset` from the registry |
 | `SectionHeading`, `Highlight` | `src/components/ui/SectionHeading.tsx` | Kicker + H2; `effect="fade" | "split-scale"` |
 | `CarouselNav` | `src/components/ui/CarouselNav.tsx` | Pill dots + round arrows |
 | `useSnapTrack` | `src/hooks/useSnapTrack.ts` | Native scroll-snap track state |
 | `useParallax` | `src/hooks/useParallax.ts` | In-frame image drift (see the selective refinement additions) |
-| `Loader` | `src/components/layout/Loader.tsx` + `index.html` | Markup in HTML, exit timing in React |
+| `Loader` | `src/components/layout/Loader.tsx` + `src/partials/` | "Coming home": CSS intro in the HTML, GSAP arched-doorway exit in React (see docs/architecture.md) |
 | `SiteHeader`, `MobileMenu` | `src/components/layout/` | Transparent / sticky / mobile variants |
 | `SiteFooter` | `src/components/layout/SiteFooter.tsx` | Sujimoto-referenced: follow / register band, four columns, copyright bar (see `docs/footer-reference-audit.md`) |
 | `ScrollTopButton`, `CustomCursor` | `src/components/layout/` | Floating utilities |

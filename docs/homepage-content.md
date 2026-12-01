@@ -33,8 +33,7 @@ renders is defined by its content object.
 | Open Graph | Title as above; description "A home for the life you're working towards. Two, three and four-bedroom maisonettes behind one gate." |
 | Navigation | About (→ `/about/`) · Who we build for · Our promise · The homes. Since the About page was added, *Our story* in the header was replaced by *About*; the homepage's own story section is still at `#about`. Links are built in `src/content/site.ts` |
 | Header CTA | Register interest → `#contact` |
-| Loader | Logo only (no copy), `aria-label` "Loading Products Palace" |
-| Logo descriptor | Real Estate (temporary lock-up; see the asset manifest) |
+| Loader | Official logo and the tagline *Luxury, for a purpose.*, `aria-label` "Loading Products Palace" |
 
 ## 1. Hero: recognition
 
@@ -201,4 +200,4 @@ Shared by every page; content in `src/content/footer.ts`, layout reference in
 | Whether every home size suits "the one who is building" | Seasons of life, slide 1 | The brand story does not tie this household to a size |
 | Brand film | Belief section | MISSING: the lightbox shows a placeholder notice |
 | All photography | `src/content/assets.ts` | TEMP stock. Several images show **swimming pools**, which are not planned; replace them before launch |
-| Final logo and the "Real Estate" descriptor | `Logo.tsx`, `index.html` loader | TEMP |
+| Reversed (light) logo for dark surfaces | `brandAssets.logoReversed` in `assets.ts` | MISSING: the gold mark stands in on the transparent header and footer |

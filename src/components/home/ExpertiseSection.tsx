@@ -76,7 +76,7 @@ function StatementBand() {
           aria-hidden="true"
           className="absolute inset-0 bg-[linear-gradient(180deg,rgb(15_13_10/0.3)_0%,rgb(15_13_10/0.12)_26%,rgb(15_13_10/0.62)_52%,rgb(15_13_10/0.9)_100%)]"
         />
-        <LogoMark className="absolute top-3 left-4 h-14 w-auto text-accent" />
+        <LogoMark className="absolute top-4 left-5 h-12" />
         {film.src && (
           <button
             type="button"
@@ -114,7 +114,7 @@ function ExclusivityStatement() {
     <div className="pt-20 lg:pt-[6.25rem]">
       <div className="flex items-center justify-between gap-6 border-b border-white/10 pb-6 text-sm font-medium">
         <p className="text-white/50">{meta}</p>
-        <LogoMark className="h-8 w-auto text-accent" />
+        <LogoMark className="h-8" />
       </div>
       <blockquote data-reveal="up" className="mt-10 max-w-[56rem] md:mt-14">
         <p className="type-h3 font-light text-white/90">{text}</p>

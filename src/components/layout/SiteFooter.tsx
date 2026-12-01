@@ -132,7 +132,7 @@ export function SiteFooter() {
           <div className="grid gap-7 lg:min-h-[9.375rem] lg:grid-cols-[minmax(max-content,19fr)_minmax(max-content,10fr)_minmax(max-content,23fr)_minmax(0,48fr)] lg:gap-x-6">
             <div>
               <a href={routes.home} aria-label={`${brand.name} home`} className="inline-block lg:mt-11">
-                <Logo tone="light" className="text-[1rem]" />
+                <Logo tone="light" className="h-14" />
               </a>
               <p className={`mt-6 lg:mt-11 ${label}`}>{footer.tagline}</p>
             </div>

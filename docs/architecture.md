@@ -48,9 +48,23 @@ No router library: the site is a **multi-page build**, like the reference site.
 
 ## Loading and motion
 
-- One loader for every page (`src/partials/loader.html` + `src/components/layout/Loader.tsx`):
-  `window.load` (capped at 3.5 s) + 60 ms, then a 0.6 s fade. It runs on every page load, as on
-  the reference; there are no client-side route changes for it to cover.
+- One loader for every page, "Coming home" (`src/partials/loader.html`, critical CSS in
+  `src/partials/head.html`, exit in `src/components/layout/Loader.tsx`):
+  1. Intro, pure CSS so it plays before any script arrives: on a stone-50 field the official logo
+     rises into a mask window (0.05–0.85 s), a brass hairline draws beneath it (0.3–1 s) and the
+     tagline settles (0.45–1.1 s).
+  2. Exit, a GSAP timeline that starts once `window.load` has fired (capped at 3.5 s) and the intro
+     has played (capped at 1.6 s): the composition lifts away, then two arched doorways (evenodd
+     `clip-path`, sized to just clear the viewport) open from the bottom edge, the light front
+     layer and then a deep espresso one. The hero settles from scale 1.04, and `onExit` (page
+     entrances, `useRevealOnScroll`) fires as the second doorway opens.
+  - Scroll is locked (`setScrollLocked`) until the hand-off; `scrollbar-gutter: stable` stops the
+    page shifting when it unlocks.
+  - Later page loads in the same tab (`sessionStorage` `pp:arrived`, read by an inline script in
+    head.html before paint) skip the intro and leave as soon as the page is ready, 1.3× faster.
+  - `prefers-reduced-motion`: no intro motion, the loader fades out in 0.3 s.
+  - A failed logo request hides the image; a CSS failsafe hides the loader after 10 s if scripts
+    never run.
 - `useRevealOnScroll(entered)` starts the `data-reveal` entrances only once the loader has left,
   so each page's hero animates in view. Variants: `up`, `right`, `mask` (image frames).
 - GSAP effects are wrapped in `gsap.matchMedia('(prefers-reduced-motion: no-preference)')` and

@@ -1,88 +1,96 @@
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Brand icons: src/content/assets.ts (brandAssets.favicon). `?v=` busts cached favicons. -->
+    <link rel="icon" href="{{favicon.ico}}?v={{brand.version}}" sizes="48x48" />
+    <link rel="icon" type="image/png" href="{{favicon.png}}?v={{brand.version}}" sizes="500x500" />
+    <link rel="apple-touch-icon" href="{{favicon.appleTouch}}?v={{brand.version}}" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#17120c" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Products Palace" />
+    <meta property="og:site_name" content="{{brand.name}}" />
+    <link rel="preload" as="image" href="{{logo.src}}" fetchpriority="high" />
+    <!--
+      Second and later page views in a tab skip the loader's intro (see Loader.tsx).
+      Runs before the body paints, so the loader never flashes its first frame.
+    -->
+    <script>
+      try {
+        if (sessionStorage.getItem("pp:arrived")) document.documentElement.classList.add("is-returning");
+      } catch (e) {}
+    </script>
     <!--
       Critical loader styles. They live here (not in the Tailwind bundle) so the loader
       paints before any stylesheet, font or script arrives. Values mirror the tokens:
-      accent = --color-brass-500, fade = 600ms --ease-luxe.
+      stone-50 #f8f6f2 (front), espresso-900 #17120c (deep), brass-500 #d4a23a (line),
+      stone-500 #6f6a63 (tagline), --ease-reveal, --ease-luxe, --font-display.
+      Intro, from first paint: logo rises 0.05–0.85s · line draws 0.3–1s · tagline 0.45–1.1s.
     -->
     <style>
       .app-loader {
         position: fixed;
         inset: 0;
         z-index: 100;
-        background: #000;
-        transition:
-          opacity 0.6s cubic-bezier(0.645, 0.045, 0.355, 1),
-          visibility 0.6s cubic-bezier(0.645, 0.045, 0.355, 1);
         /* Failsafe: never trap the page if scripts fail to run. */
         animation: app-loader-failsafe 0.6s ease 10s forwards;
       }
-      .app-loader.is-loaded {
-        opacity: 0;
-        visibility: hidden;
-      }
-      .app-loader__ring {
+      .app-loader__layer {
         position: absolute;
         inset: 0;
-        width: 120px;
-        height: 120px;
-        margin: auto;
-        border-radius: 50%;
-        box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
       }
-      .app-loader__arc {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        width: 30px;
-        height: 120px;
-        margin: -60px 0 0 -60px;
-        overflow: hidden;
-        transform-origin: 60px 60px;
-        animation: app-loader-spin 1.2s linear infinite;
+      .app-loader__layer--deep {
+        background: #17120c;
       }
-      .app-loader__arc::before {
-        content: "";
-        display: block;
-        width: 118px;
-        height: 118px;
-        border: 1px solid transparent;
-        border-radius: 50%;
-        background:
-          linear-gradient(#000, #000) padding-box,
-          linear-gradient(rgb(255 255 255 / 0.44), rgb(255 255 255 / 0)) border-box;
+      .app-loader__layer--front {
+        display: grid;
+        place-items: center;
+        background: #f8f6f2;
       }
-      .app-loader__logo {
-        position: absolute;
-        inset: 0;
+      .app-loader__stage {
         display: flex;
+        flex-direction: column;
         align-items: center;
-        justify-content: center;
-        gap: 6px;
-        color: #fff;
-        font: 800 8.5px/1 Manrope, ui-sans-serif, system-ui, sans-serif;
-        letter-spacing: -0.01em;
-        text-transform: uppercase;
+        padding-bottom: 2vh;
       }
-      .app-loader__logo svg {
-        width: 12px;
-        height: 12px;
-        color: #d4a23a;
+      /* Mask window: the logo rises into it from below an invisible threshold. */
+      .app-loader__logo {
+        width: min(62vw, 16.25rem);
+        clip-path: inset(0);
       }
-      .app-loader__logo small {
+      .app-loader__logo img {
         display: block;
-        margin-top: 3px;
-        font-size: 3.2px;
-        font-weight: 700;
-        letter-spacing: 0.55em;
-        text-align: right;
+        width: 100%;
+        height: auto;
+        animation: app-loader-rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.05s both;
       }
-      @keyframes app-loader-spin {
-        to {
-          transform: rotate(360deg);
+      .app-loader__line {
+        display: block;
+        width: 2.75rem;
+        height: 1px;
+        margin-top: 1.75rem;
+        background: #d4a23a;
+        animation: app-loader-draw 0.7s cubic-bezier(0.645, 0.045, 0.355, 1) 0.3s both;
+      }
+      .app-loader__tagline {
+        margin: 1rem 0 0;
+        color: #6f6a63;
+        font: italic 300 clamp(1rem, 0.92rem + 0.35vw, 1.1875rem) / 1.4 Newsreader, "Iowan Old Style",
+          "Palatino Linotype", Georgia, serif;
+        letter-spacing: 0.01em;
+        animation: app-loader-settle 0.65s cubic-bezier(0.2, 0.7, 0.2, 1) 0.45s both;
+      }
+      @keyframes app-loader-rise {
+        from {
+          opacity: 0;
+          transform: translate3d(0, 60%, 0);
+        }
+      }
+      @keyframes app-loader-draw {
+        from {
+          transform: scaleX(0);
+        }
+      }
+      @keyframes app-loader-settle {
+        from {
+          opacity: 0;
+          transform: translate3d(0, 0.5rem, 0);
         }
       }
       @keyframes app-loader-failsafe {
@@ -91,8 +99,14 @@
           visibility: hidden;
         }
       }
+      /* Returning in the same tab, or reduced motion: the composition is simply there. */
+      .is-returning .app-loader__stage *,
+      .is-returning .app-loader__stage img {
+        animation: none;
+      }
       @media (prefers-reduced-motion: reduce) {
-        .app-loader__arc {
+        .app-loader__stage *,
+        .app-loader__stage img {
           animation: none;
         }
       }

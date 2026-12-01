@@ -1,13 +1,18 @@
-    <!-- Loader: controlled by src/components/layout/Loader.tsx. Logo mirrors src/components/ui/Logo.tsx. -->
-    <div id="app-loader" class="app-loader" role="status" aria-label="Loading Products Palace">
-      <div class="app-loader__ring"></div>
-      <div class="app-loader__arc"></div>
-      <div class="app-loader__logo">
-        <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
-          <path d="M5 37V19a15 15 0 0 1 30 0v18" stroke="currentColor" stroke-width="2.6" />
-          <path d="M11 37V20a9 9 0 0 1 18 0v17" stroke="currentColor" stroke-width="2.6" />
-          <path d="M17 37V21a3 3 0 0 1 6 0v16" stroke="currentColor" stroke-width="2.6" />
-        </svg>
-        <span>Products Palace<small>Real Estate</small></span>
+    <!--
+      Loader "Coming home": painted by the HTML so it shows before any script arrives.
+      Intro (logo, hairline, tagline) is CSS in head.html; the exit (two arched
+      doorways opening) is run by src/components/layout/Loader.tsx.
+      Double-brace tokens are filled in by vite.config.ts from src/content/assets.ts and brand.ts.
+    -->
+    <div id="app-loader" class="app-loader" role="status" aria-label="Loading {{brand.name}}">
+      <div class="app-loader__layer app-loader__layer--deep" data-loader-layer></div>
+      <div class="app-loader__layer app-loader__layer--front" data-loader-layer>
+        <div class="app-loader__stage" data-loader-stage>
+          <div class="app-loader__logo">
+            <img src="{{logo.src}}" width="{{logo.width}}" height="{{logo.height}}" alt="" decoding="async" onerror="this.style.visibility='hidden'" />
+          </div>
+          <span class="app-loader__line" data-loader-line></span>
+          <p class="app-loader__tagline">{{brand.tagline}}</p>
+        </div>
       </div>
     </div>

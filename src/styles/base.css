@@ -8,6 +8,8 @@
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
     scroll-padding-top: var(--spacing-header);
+    /* Keeps the scrollbar's space while scrolling is locked (loader, menu), so nothing shifts. */
+    scrollbar-gutter: stable;
   }
 
   body {

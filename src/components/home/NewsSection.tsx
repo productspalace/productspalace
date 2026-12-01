@@ -38,7 +38,7 @@ export function NewsSection() {
             >
               <div className="relative aspect-news overflow-hidden rounded-card bg-stone-200">
                 <AssetImage asset={feature.image} decorative className="size-full object-cover" />
-                <LogoMark className="absolute top-3 right-3 h-8 w-auto text-accent" />
+                <LogoMark className="absolute top-3 right-3 h-8" />
               </div>
               <div className="flex flex-1 flex-col px-5 pt-9 pb-7">
                 <p className="flex flex-wrap items-center gap-5 text-[0.9375rem] text-fg-muted">

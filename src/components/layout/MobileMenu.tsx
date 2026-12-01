@@ -50,7 +50,7 @@ export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => vo
       </button>
 
       <div className="px-7 pt-9 pb-12 md:px-10">
-        <Logo className="text-[0.8125rem]" />
+        <Logo className="h-11" />
         <nav aria-label="Mobile" className="mt-10">
           <ul>
             {mobileNav.map((item) => (

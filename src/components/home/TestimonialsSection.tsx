@@ -60,7 +60,7 @@ export function TestimonialsSection() {
                 </p>
                 <div className="mt-10 flex items-end justify-between gap-4">
                   <p className="font-display text-[1.0625rem] leading-[1.75] font-medium">{beat.label}</p>
-                  <LogoMark className={`h-10 w-auto ${dark ? 'text-white/25' : 'text-brass-300'}`} />
+                  <LogoMark className="h-9" />
                 </div>
               </li>
             )

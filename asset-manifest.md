@@ -6,19 +6,31 @@ asset, drop the final file into `public/assets/…` and change the `src` (and `w
 as the aspect ratio below is respected (every slot uses `object-fit: cover` unless noted).
 
 Temporary photography comes from Unsplash (Unsplash License: free commercial use, no attribution
-required) and lives in `public/assets/placeholders/`. Placeholder logos are original SVG wordmarks.
+required) and lives in `public/assets/placeholders/`. The logo and favicon are the official
+Products Palace artwork (see Brand below).
 Nothing was taken from the reference website.
 
 Status key: **TEMP** = placeholder in use · **MISSING** = slot falls back to a placeholder until supplied.
 
 ## Brand
 
-| ID | Section | Temporary asset | Required final asset | Recommended size | Ratio | Format | Positioning | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `logo` | Header, sticky header, mobile bar, menu, footer | `src/components/ui/Logo.tsx` (arch mark + wordmark) | Primary logo, light and dark versions | Vector | ≈ 4.4 : 1 lock-up | SVG | Vertically centred; sized by font-size of the wrapper | TEMP |
-| `logo-loader` | Loader | Inline SVG + text in `index.html` (`#app-loader`) | Same logo, light version | Vector, rendered ~120 px wide | ≈ 4.4 : 1 | Inline SVG | Centred in 120 px ring | TEMP (update together with `Logo.tsx`) |
-| `logo-mark` | First-address card badge, film corner badge, moment cards, exclusivity statement | `LogoMark` in `Logo.tsx` | Brand symbol only | Vector | 1 : 1 | SVG | Top-right of first-address images, top-left of film | TEMP |
-| `favicon` | Browser tab | `public/favicon.svg` (Vite default) | Brand favicon | 32 px + 180 px touch icon | 1 : 1 | SVG + PNG | n/a | MISSING |
+Every brand path lives in `brandAssets` (`src/content/assets.ts`). `vite.config.ts` writes the same
+values into the HTML partials (favicon links, loader logo), so nothing is hard-coded twice.
+Masters: `public/logo.png` and `public/favicon.png` (500 × 500 transparent canvases, as supplied).
+The derivatives below only trim the empty transparent margin or resize; artwork, colours and
+proportions are untouched. Regenerate them from the masters if the artwork changes, then bump
+`brandAssets.version` (cache-busts favicons).
+
+| ID | Where | File | Size | Ratio | Status |
+| --- | --- | --- | --- | --- | --- |
+| `logo` | Sticky desktop header, mobile bar, mobile menu, loader | `public/assets/brand/logo-lockup.png` (trimmed from `logo.png`) | 495 × 115 | 4.30 : 1 | OFFICIAL |
+| `mark` | Transparent desktop header and footer (stand-in for a reversed logo), decorative badges (film, exclusivity statement, moment cards, first-address cards) | `public/assets/brand/logo-mark.png` (trimmed from `favicon.png`) | 433 × 350 | 1.24 : 1 | OFFICIAL |
+| `logoReversed` | Transparent desktop header, footer | none | Vector (SVG) preferred | ≈ 4.3 : 1 | MISSING: needs an approved light/reversed lock-up; the black wordmark is unreadable on dark surfaces |
+| `favicon` | Browser tab | `public/favicon.png` (master) + `public/favicon.ico` (16/32/48) | 500 × 500 | 1 : 1 | OFFICIAL |
+| `apple-touch-icon` | iOS home screen | `public/apple-touch-icon.png` (mark on stone-50, since iOS fills transparency with black) | 180 × 180 | 1 : 1 | OFFICIAL |
+
+The supplied logo's visible artwork is only 495 px wide, so it is slightly soft on 3× screens at
+loader size. A vector (SVG) or ≥ 1500 px master of both lock-ups would fix that.
 
 ## Hero
 

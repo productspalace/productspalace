@@ -11,8 +11,6 @@ export const brand = {
   name: 'Products Palace',
   /** Official tagline. Do not paraphrase. */
   tagline: 'Luxury, for a purpose.',
-  /** Small descriptor under the wordmark in the temporary logo lock-up. */
-  descriptor: 'Real Estate',
   /** Closing line, adapted from the final page of the brand story. */
   closing: 'A home that gives you back to yourself, and to the people you love.',
   /** Pairs with the tagline when the idea of exclusivity is addressed. */
