@@ -13,9 +13,10 @@
  * built, open or occupied. The purpose and vision statements are PROPOSED wording
  * derived from the brand story, not approved corporate statements.
  */
-import { aboutImages, aboutPeopleImages, type ImageAsset } from './assets'
+import { aboutImages, aboutPeopleImages, serenovaImages, type ImageAsset } from './assets'
 import { brand } from './brand'
-import { anchors, homeSection, onThisPage, registerInterest, type Link } from './site'
+import { featuredProject } from './projects'
+import { onThisPage, projectRoute, registerInterest, type Link } from './site'
 
 /** Section anchors on the About page. */
 export const aboutAnchors = {
@@ -196,12 +197,12 @@ export const firstAddress = {
   title: ['Every Promise Needs a ', 'First Proof'] as const,
   status: 'Planned pilot development',
   paragraphs: [
-    'Our pilot development is where everything on this page is meant to become something you can walk through and live in. It will bring every household in this story together behind one gate.',
+    `${featuredProject.name}, our pilot development, is where everything on this page is meant to become something you can walk through and live in. It will bring every household in this story together behind one gate.`,
     'It is still being planned. We’ll share the location, the homes in full and the timeline once they are confirmed. For now, this is what we are planning, and why.',
   ],
   imageLabel: 'Planned',
-  imageCaption: 'Illustrative image, not the development',
-  image: aboutImages.firstAddress,
+  imageCaption: `${featuredProject.name}. Design visualisation, not a photograph.`,
+  image: serenovaImages.facade,
   /** Each planned feature, paired with the life it is meant to support. All from the brand story. */
   features: [
     { feature: 'Two, three and four-bedroom maisonettes', purpose: 'A home for each season of life, from a first home together to a house full of generations.' },
@@ -211,7 +212,7 @@ export const firstAddress = {
     { feature: 'Generous parking', purpose: 'Easy arrivals on ordinary evenings, and room for every guest when the family comes home.' },
     { feature: 'One protected, managed community', purpose: 'A gate that closes gently behind you, and quiet streets on the other side of it.' },
   ],
-  link: { label: 'Find your place', href: homeSection(anchors.firstAddress) } satisfies Link,
+  link: { label: `Discover ${featuredProject.name}`, href: projectRoute(featuredProject.slug) } satisfies Link,
 }
 
 /* -------------------------------------------------------------------------- */

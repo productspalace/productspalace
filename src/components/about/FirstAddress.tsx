@@ -46,7 +46,7 @@ export function FirstAddress() {
           </div>
 
           <figure data-reveal="mask" className="relative h-[22rem] overflow-hidden bg-stone-200 sm:h-[28rem] md:h-[37.5rem]">
-            <AssetImage asset={firstAddress.image} className="absolute inset-0 size-full object-cover" />
+            <AssetImage asset={firstAddress.image} sizes="(min-width: 1200px) 720px, 100vw" className="absolute inset-0 size-full object-cover" />
             <span
               aria-hidden="true"
               className="absolute top-4 left-4 flex items-center gap-3 bg-[rgb(15_15_15/0.72)] px-4 py-3 text-[0.6875rem] font-semibold tracking-[0.12em] text-white uppercase backdrop-blur-md md:top-6 md:left-6"

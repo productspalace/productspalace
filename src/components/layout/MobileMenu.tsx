@@ -57,9 +57,9 @@ export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => vo
               <li key={item.href} className="border-b border-line">
                 <a
                   href={item.href}
-                  aria-current={ariaCurrent(item.page)}
+                  aria-current={ariaCurrent(item.page, item.section)}
                   onClick={onClose}
-                  className="block py-3.5 text-sm font-medium text-fg transition-colors hover:text-accent-ink aria-[current=page]:text-accent-ink"
+                  className="block py-3.5 text-sm font-medium text-fg transition-colors hover:text-accent-ink aria-[current]:text-accent-ink"
                 >
                   {item.label}
                 </a>

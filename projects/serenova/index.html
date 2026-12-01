@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- Shared head (favicon, viewport, loader styles, fonts): src/partials/head.html -->
+    <!-- @partial head -->
+    <!--
+      Development page template. Every projects/<slug>/index.html is an unchanged copy of
+      this file: the {{project.*}} values are filled at build time from that project's
+      `seo` and hero image (src/content/projects/<slug>.ts) by vite.config.ts.
+    -->
+    <!-- @partial project-head -->
+  </head>
+  <body data-page="project" data-project="{{project.slug}}">
+    <!-- @partial loader -->
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

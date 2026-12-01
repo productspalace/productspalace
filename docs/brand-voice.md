@@ -149,14 +149,20 @@ best · No. 1.
   converges on it.
 - Approved set: *Register your interest*, *Register interest* (tight spaces), *Who we build for*,
   *Find your place*, *See where they begin*, *Let’s talk about home* (contact heading).
+  For developments (Dec 2026): *Explore Serenova* / *Discover Serenova* (→ its page), *Explore our
+  developments* / *All developments* (→ `/projects/`). Registering interest stays the primary action
+  on every project page.
 - The same label may point to the nearest matching content: on the About page *Who we build for*
   scrolls to its own households section, and *Find your place* opens the homepage's first address.
-- Links between pages are built in `src/content/site.ts` (`routes`, `homeSection()`), never typed
-  by hand.
+- Links between pages are built in `src/content/site.ts` (`routes`, `projectRoute()`,
+  `homeSection()`), never typed by hand.
 
 ### Page roles
 
 - **Homepage:** what life in a Products Palace home could feel like (scenes, the moment, the homes).
+- **Projects page:** that every development begins with the people who will live there; the
+  portfolio. **Development page:** a digital introduction to a future home (scenes first, facts
+  kept separate and confirmed-only). Copy and pending items: `docs/serenova-content.md`.
 - **About page:** why Products Palace wants to make that life possible (the question, the belief,
   the people, the commitments, the first proof). It deepens the homepage and never repeats its
   copy word for word.

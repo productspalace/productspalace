@@ -9,6 +9,8 @@ No router library: the site is a **multi-page build**, like the reference site.
 | --- | --- | --- | --- |
 | Home | `/` | `index.html` (`<body data-page="home">`) | `src/pages/HomePage.tsx` |
 | About | `/about/` | `about/index.html` (`<body data-page="about">`) | `src/pages/AboutPage.tsx` |
+| Projects | `/projects/` | `projects/index.html` (`<body data-page="projects">`) | `src/pages/ProjectsPage.tsx` |
+| A development | `/projects/<slug>/` (today only `/projects/serenova/`) | `projects/<slug>/index.html` (`<body data-page="project" data-project="<slug>">`) | `src/pages/ProjectPage.tsx` (one template for every development) |
 
 - Every page is its own HTML document. Both load the same script (`src/main.tsx`), which reads
   `data-page` (via `src/lib/page.ts`) and renders that page inside the shared shell (`src/App.tsx`:
@@ -21,10 +23,11 @@ No router library: the site is a **multi-page build**, like the reference site.
 - `vite.config.ts` lists the pages (`build.rollupOptions.input`). Two small plugins live there:
   - `html-partials` replaces `<!-- @partial name -->` with `src/partials/name.html`. The shared head
     (favicon, viewport, critical loader CSS, fonts) and the loader markup are written once.
-  - `page-trailing-slash` redirects `/about` → `/about/` in `vite` and `vite preview`, so the dev
-    server's fallback never serves the homepage for it.
+  - `page-trailing-slash` redirects `/about` → `/about/` (also `/projects` and every
+    `/projects/<slug>`) in `vite` and `vite preview`, so the dev server's fallback never serves the
+    homepage for them.
 - **Hosting:** serve `dist/` as static files. The host must serve `about/index.html` for `/about/`
-  and should redirect `/about` to `/about/` (the default on Netlify, Vercel, Cloudflare Pages,
+  (likewise `projects/index.html`, `projects/<slug>/index.html`) and should redirect `/about` to `/about/` (the default on Netlify, Vercel, Cloudflare Pages,
   GitHub Pages and nginx with `try_files $uri $uri/ =404`). No SPA rewrite is needed.
 
 ### Adding a page
@@ -34,9 +37,46 @@ No router library: the site is a **multi-page build**, like the reference site.
    the `pages` map in `src/main.tsx` (and `currentPage` in `src/lib/page.ts`).
 3. Put its copy in `src/content/<page>.ts` and its sections in `src/components/<page>/`.
 
+## Projects
+
+Developments are data, not pages. `src/content/projects/` holds one file per development
+(`serenova.ts`), their shared type (`types.ts`) and the registry (`index.ts`: `projects`,
+`publishedProjects`, `featuredProject`, `getProject`, `adjacentProjects`). Everything else
+reads from there:
+
+| Consumer | Uses |
+| --- | --- |
+| Homepage `#first-address` (`NewsSection.tsx`) | `featuredProject` (first published project with `featured: true`) |
+| Projects page (`ProjectPortfolio`, `ProjectCard`) | `publishedProjects`: one project renders as a single featured card; two or more as the 3-column grid. No empty slots, filters or pagination |
+| Development page (`src/components/project/*`) | `getProject(data-project)`; every section returns `null` when its data is missing, so optional fields never leave empty headings |
+| Previous / next and other developments (`ProjectMore`) | Rendered only when more than one project is published |
+| Header, mobile menu, footer | `routes.projects`, `projectRoute(slug)` in `src/content/site.ts`; *Developments* is `aria-current="page"` on `/projects/` and `"true"` on a development page (`NavLink.section`) |
+| `vite.config.ts` | `publishedProjects`: adds a build input per published project, a trailing-slash redirect for it, and fills its `{{project.*}}` tokens |
+
+**Development page metadata.** `projects/serenova/index.html` is a template: its
+`<!-- @partial project-head -->` (`src/partials/project-head.html`) and `data-project` are filled at
+build time from the project's `seo` and hero image (`projectTokens` in `vite.config.ts`, values
+HTML-escaped). Every `projects/<slug>/index.html` is an unchanged copy of it, so crawlers still get
+a static title, description, Open Graph tags and a hero preload per development.
+
+Because `vite.config.ts` imports the registry, `src/content/projects/*` must stay free of
+`import.meta.env` (do not import `../site.ts` there) and use explicit `.ts` import extensions
+(the config is type-checked with `nodenext` resolution).
+
+### Publishing a development
+
+1. Add `src/content/projects/<slug>.ts` (copy `serenova.ts`; leave unconfirmed fields
+   `undefined`, never placeholder text) and list it in `projects` in `index.ts`.
+2. Copy `projects/serenova/index.html` to `projects/<slug>/index.html` unchanged. The build stops
+   with a message if a published project has no page.
+3. Register its images in `src/content/assets.ts` (and `/asset-manifest.md`).
+
+Set `published: false` to keep a development out of every page and the build.
+
 ## Links, anchors and scrolling
 
-- `src/content/site.ts` builds every cross-page link: `routes.about`, `homeSection('promise')`
+- `src/content/site.ts` builds every cross-page link: `routes.about`, `routes.projects`,
+  `projectRoute('serenova')` → `/projects/serenova/`, `homeSection('promise')`
   → `/#promise`, `onThisPage('contact')` → `#contact` (the footer exists on every page).
 - `useAnchorScroll` (in `App`) intercepts clicks on links to the **current document** (`#x`, or
   `/#x` while on the homepage, or a link to the page itself) and scrolls with Lenis, clearing the
@@ -74,22 +114,30 @@ No router library: the site is a **multi-page build**, like the reference site.
 
 ```text
 index.html, about/index.html     page entries (static metadata)
+projects/index.html              Projects page entry
+projects/<slug>/index.html       development page entries (copies of one template)
+scripts/serenova-derivatives.py  WebP derivatives of the supplied Serenova images (Pillow)
 vite.config.ts                   pages, html partials, trailing-slash redirect
 src/
   main.tsx                       picks the page for this document
   App.tsx                        shared shell
-  partials/                      head.html, loader.html (injected at build)
-  pages/                         HomePage.tsx, AboutPage.tsx (section order only)
+  partials/                      head.html, loader.html, project-head.html (injected at build)
+  pages/                         HomePage, AboutPage, ProjectsPage, ProjectPage (section order only)
   components/
     layout/                      SiteHeader, MobileMenu, SiteFooter, Loader, ScrollTopButton, CustomCursor
     ui/                          Logo, Icon, AssetImage, SectionHeading, CarouselNav, SocialRail
     home/                        homepage sections
     about/                       About sections
+    projects/                    Projects page sections + ProjectCard
+    project/                     development page sections (one template)
   content/
     site.ts                      routes, anchors, navigation, socials, contact
     footer.ts                    footer copy and link groups (renders only confirmed contact details)
     brand.ts                     reused brand messages (tagline, promises)
     home.ts, about.ts            page copy
+    projects-page.ts             Projects page copy
+    project-page.ts              labels shared by development pages
+    projects/                    one file per development + types + registry
     assets.ts                    every image / film reference
   hooks/                         useAnchorScroll, useRevealOnScroll, useScrolledPast, useSnapTrack
   lib/                           gsap.ts, smooth-scroll.ts, page.ts, reveal.ts

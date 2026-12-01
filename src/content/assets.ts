@@ -17,6 +17,13 @@ export type ImageAsset = {
   height: number
   /** CSS object-position, used where the crop matters. */
   position?: string
+  /** Responsive candidates (`url 640w, …`). Pair with a `sizes` attribute where the image is rendered. */
+  srcSet?: string
+  /**
+   * An architectural render / design visualisation, not a photograph of something built.
+   * Pages that show it say so (see docs/serenova-content.md, "Imagery").
+   */
+  visualisation?: boolean
 }
 
 export type VideoAsset = {
@@ -116,12 +123,8 @@ export const promiseImages: ImageAsset[] = [
   img('promise-quality', 'projects/project-04.jpg', 'Carefully detailed residential architecture', 1400, 1220),
 ]
 
-/** "Our first address" cards, same order as `firstAddress.features` in home.ts. */
-export const firstAddressImages: ImageAsset[] = [
-  img('address-homes', 'projects/project-05.jpg', 'A modern two-storey home with a front lawn', 1400, 1220),
-  img('address-community', 'news/news-03.jpg', 'Homes set among trees', 1048, 676),
-  img('address-arrival', 'process/step-04.jpg', 'A home with a driveway and space to park', 640, 900),
-]
+/* The homepage "Our first address" section shows the featured development's own imagery
+   (src/content/projects/), so it has no placeholder entries here. */
 
 /* -------------------------------------------------------------------------- */
 /* About page (see /asset-manifest.md, "About page")                           */
@@ -138,7 +141,6 @@ export const aboutImages = {
   belief: img('about-belief', 'about/lifestyle-02.jpg', 'A calm bedroom made up for a good night’s rest', 720, 600),
   /** Decorative backdrop of the promise band, under a deep ink tint. */
   promise: img('about-promise', 'projects/project-03.jpg', 'Neighbouring homes with balconies', 1400, 1220),
-  firstAddress: img('about-first-address', 'news/news-03.jpg', 'Low-rise homes with balconies set among trees (illustrative)', 1048, 676),
 }
 
 /** "The lives we design around", one image per household (same order as `theLives.households` in about.ts). */
@@ -148,3 +150,59 @@ export const aboutPeopleImages: ImageAsset[] = [
   img('about-people-family', 'process/step-04.jpg', 'A family house with a lawn and a wide driveway', 640, 900),
   img('about-people-arrived', 'projects/project-05.jpg', 'A spacious two-storey family home with a front garden', 1400, 1220),
 ]
+
+/* -------------------------------------------------------------------------- */
+/* Serenova (see /asset-manifest.md, "Serenova")                               */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Supplied Serenova imagery. Every image is an architectural render or interior design
+ * visualisation (`visualisation: true`), never a photograph of finished homes.
+ *
+ * The supplied masters in /public/assets/serenova are never changed. The site serves WebP
+ * derivatives from /public/assets/serenova/web (scripts/serenova-derivatives.py), at 640 /
+ * 1080 / 1600 px wide (or the master's own width when it is narrower). `width`/`height` are
+ * the master's, so the aspect ratio is always the original one.
+ *
+ * Signage in the exterior renders reads "Serenova Heights"; the site uses the name
+ * "Serenova" (PENDING: confirm the official name).
+ */
+const SERENOVA = '/assets/serenova/web'
+
+const render = (id: string, alt: string, width: number, height: number, position?: string): ImageAsset => {
+  const widths = [...new Set([640, 1080, Math.min(width, 1600)])]
+  return {
+    id,
+    src: `${SERENOVA}/${id}-1080.webp`,
+    srcSet: widths.map((w) => `${SERENOVA}/${id}-${w}.webp ${w}w`).join(', '),
+    alt,
+    width,
+    height,
+    position,
+    visualisation: true,
+  }
+}
+
+export const serenovaImages = {
+  /* Exteriors (renders) */
+  evening: render('exterior-evening', 'Design visualisation of Serenova at dusk: the residences lit warmly from within, with a landscaped frontage and neighbours walking home', 1735, 906),
+  facade: render('exterior-facade', 'Design visualisation of the Serenova facade by day: cream and limestone residences with deep balconies above a planted frontage', 1735, 906),
+  corner: render('exterior-corner', 'Design visualisation of a Serenova residence block from the street corner, with balconies on every floor and planting along the boundary', 1448, 1086, '55% center'),
+  entrancePortal: render('exterior-entrance-portal', 'Design visualisation of the limestone entrance to Serenova, with two residents walking home along a planted street', 1734, 907, '70% center'),
+  entranceDrive: render('exterior-entrance-drive', 'Design visualisation of the drive into Serenova through its limestone entrance, with covered parking beneath the residences', 1734, 907, '35% center'),
+  entranceCorner: render('exterior-entrance-corner', 'Design visualisation looking up at a Serenova residence block above its limestone entrance', 1448, 1086, '60% center'),
+  green: render('exterior-green', 'Design visualisation of the Serenova residences seen across a green, with people walking and resting on benches', 1734, 907),
+  aerialStreet: render('aerial-street', 'Aerial design visualisation of Serenova: a residence block and its entrance beside a tree-lined road', 1735, 906),
+  aerialEstate: render('aerial-estate', 'Aerial design visualisation of the three Serenova residence blocks along a landscaped road, with the city on the horizon', 1536, 1024),
+  /* Interiors (renders) */
+  doubleHeight: render('interior-double-height', 'Interior design visualisation: a double-height living room with a staircase, a sofa around a low table and a dining table by tall windows', 1518, 1036),
+  living: render('interior-living', 'Interior design visualisation: a living room with deep sofas, warm wood shelving and soft cove lighting', 1517, 1037),
+  livingStair: render('interior-living-stair', 'Interior design visualisation: a living room beside an open staircase, with an armchair, a sofa and plants by the window', 1535, 1024),
+  diningLiving: render('interior-dining-living', 'Interior design visualisation: a dining table for six set beneath a pendant light, opening onto the living room', 1537, 1023),
+  diningKitchen: render('interior-dining-kitchen', 'Interior design visualisation: a dining table in front of a glazed kitchen, with the living room beyond', 1520, 1035),
+  diningStair: render('interior-dining-stair', 'Interior design visualisation: a wooden dining table near the staircase, with the living room and its tall windows behind', 1537, 1023),
+  kitchen: render('interior-kitchen', 'Interior design visualisation: a bright kitchen with an island, a long worktop and a wide window', 1504, 1046),
+  bedroomLight: render('interior-bedroom-light', 'Interior design visualisation: a calm bedroom with sheer curtains drawn across tall windows', 1536, 1024),
+  bedroomArt: render('interior-bedroom-art', 'Interior design visualisation: a bedroom with an upholstered headboard wall, a reading chair and framed artwork', 1520, 1035),
+  dressing: render('interior-dressing', 'Interior design visualisation: a dressing area with lit wardrobes leading to an en-suite bathroom', 1536, 1024),
+}

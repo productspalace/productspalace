@@ -17,8 +17,8 @@ function DesktopNav({ tone, label }: { tone: Tone; label: string }) {
           <li key={item.href}>
             <a
               href={item.href}
-              aria-current={ariaCurrent(item.page)}
-              className={`text-sm font-medium transition-colors duration-200 hover:text-accent aria-[current=page]:underline aria-[current=page]:underline-offset-4 ${
+              aria-current={ariaCurrent(item.page, item.section)}
+              className={`text-sm font-medium transition-colors duration-200 hover:text-accent aria-[current]:underline aria-[current]:underline-offset-4 ${
                 tone === 'light' ? 'text-white' : 'text-fg'
               }`}
             >

@@ -7,15 +7,22 @@
  */
 export type Link = { label: string; href: string }
 
-/** Every page of the site. Each one is its own HTML document (see vite.config.ts). */
-export type PageId = 'home' | 'about'
+/**
+ * Every page of the site. Each one is its own HTML document (see vite.config.ts).
+ * `project` is the one template every development page uses (`projects/<slug>/index.html`).
+ */
+export type PageId = 'home' | 'about' | 'projects' | 'project'
 
 const base = import.meta.env.BASE_URL
 
-export const routes: Record<PageId, string> = {
+export const routes: Record<Exclude<PageId, 'project'>, string> = {
   home: base,
   about: `${base}about/`,
+  projects: `${base}projects/`,
 }
+
+/** A development's page: /projects/<slug>/ */
+export const projectRoute = (slug: string) => `${routes.projects}${slug}/`
 
 /** Homepage section anchors, shared by navigation, CTAs and the section elements themselves. */
 export const anchors = {
@@ -42,13 +49,15 @@ export const registerInterest: Link = { label: 'Register your interest', href: o
 export type NavLink = Link & {
   /** Marks the item as the current page (aria-current="page"). */
   page?: PageId
+  /** Pages inside this item's section, where it is marked as the current location (aria-current="true"). */
+  section?: PageId[]
 }
 
 export const mainNav: NavLink[] = [
   { label: 'About', href: routes.about, page: 'about' },
+  { label: 'Developments', href: routes.projects, page: 'projects', section: ['project'] },
   { label: 'Who we build for', href: homeSection(anchors.people) },
   { label: 'Our promise', href: homeSection(anchors.promise) },
-  { label: 'The homes', href: homeSection(anchors.firstAddress) },
 ]
 
 /** The mobile menu has room for an explicit Home item. */

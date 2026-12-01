@@ -76,6 +76,21 @@ No colour, font or spacing tokens were added.
 | `useParallax()` + `PARALLAX_LAYER` | `src/hooks/useParallax.ts` | Image drift inside a fixed frame: put the returned ref and `PARALLAX_LAYER` on a layer inside a `relative overflow-hidden` frame. The layer is 120 % tall and travels ±10 % of the frame while the frame crosses the viewport (scrubbed). Off for reduced motion. Used by the belief band, the seasons image stack and the About promise band |
 | `--animate-progress-fill` (+ keyframes) | `theme.css` | `scaleX(0 → 1)`, linear; the duration is set inline (seasons tabs use the 6 s autoplay interval) |
 
+## Additions made for the project pages
+
+No new colour, font, spacing or motion tokens: the Projects and development pages reuse the
+homepage and About system (`kicker`, `type-h2`, `btn-ink`, `btn-primary`, `link-arrow`, `btn-round`,
+`media`, `theme-dark`, `data-reveal`, `useParallax`, `useSnapTrack`). Layout reference:
+`docs/projects-reference-audit.md`.
+
+| Addition | Where | Use |
+| --- | --- | --- |
+| `ImageAsset.srcSet` + `visualisation` | `src/content/assets.ts` | Responsive candidates (`AssetImage` passes them on with a `sizes` hint; default `100vw`). `visualisation: true` marks renders |
+| `ImageLabel`, `ImageCaption` | `src/components/ui/ImageLabel.tsx` | Blurred dark chip with a pulsing brass dot over imagery; bottom-left caption over a gradient ("Design visualisation"). `ImageCaption as="span"` inside links |
+| `aria-[current]:` nav styling | `SiteHeader`, `MobileMenu` | Styles both `aria-current="page"` and `"true"` (a development page under *Developments*) |
+| Residence tabs | `ProjectResidences.tsx` | WAI-ARIA tabs (arrows, Home, End); the brass rule under the active tab scales in (`ease-luxe`, 500 ms) and the image cross-fades with a slow zoom, as in the seasons slider |
+| Filmstrip gallery | `ProjectGallery.tsx` | Scroll-snap track of images at a fixed height and their own width, so no render is cropped; native `<dialog>` lightbox (arrow keys, Escape, scroll lock) |
+
 ## UI registry
 
 | Component | File | Notes |
@@ -97,7 +112,7 @@ No colour, font or spacing tokens were added.
 | `ExpertiseSection`, `VideoLightbox` | `src/components/home/` | Luxury, redefined: image-led statement band (clip-open + drift, staggered H2 lines; film controls only once a film exists), pillars, exclusivity statement |
 | `ProcessSection` | `src/components/home/ProcessSection.tsx` | Our promise: 5 photo cards (grid from `xl`) |
 | `TestimonialsSection` | `src/components/home/TestimonialsSection.tsx` | The moment we build for: story-beat track |
-| `NewsSection` | `src/components/home/NewsSection.tsx` | Our first address: planned-feature cards |
+| `NewsSection` | `src/components/home/NewsSection.tsx` | Our first address: the featured development (Serenova) in the showcase stage (56 / 44 image + panel, brass CTA bar, drifting image), three preview renders below |
 | `HomePage` | `src/pages/HomePage.tsx` | Section order |
 | `SocialRail` | `src/components/ui/SocialRail.tsx` | "Follow us" rail on hero imagery (home and About) |
 | `AboutHero` | `src/components/about/AboutHero.tsx` | Darkened banner photo, kicker, display H1, paragraph, social rail |
@@ -109,6 +124,21 @@ No colour, font or spacing tokens were added.
 | `FirstAddress` | `src/components/about/FirstAddress.tsx` | Planned pilot: split with "Planned" chip and illustrative caption, six feature → purpose items |
 | `AboutCTA` | `src/components/about/AboutCTA.tsx` | Closing quote block and register CTA |
 | `AboutPage` | `src/pages/AboutPage.tsx` | About section order (grey band wraps purpose + people) |
+| `ImageLabel`, `ImageCaption` | `src/components/ui/ImageLabel.tsx` | Image chip and visualisation caption |
+| `ProjectsHero` | `src/components/projects/ProjectsHero.tsx` | Centred banner over a tinted render (reference: listing hero) |
+| `ProjectsPhilosophy` | `src/components/projects/ProjectsPhilosophy.tsx` | How we plan: heading + copy, three numbered principles |
+| `ProjectPortfolio`, `ProjectCard` | `src/components/projects/` | Published developments: one → featured card (image 7/12, facts, CTA); several → 3-column grid cards (image 367 : 268, serif name, pin + location or status). Hover: the `media` zoom |
+| `ProjectsClosing` | `src/components/projects/ProjectsClosing.tsx` | Centred invitation, register + discover |
+| `ProjectHero` | `src/components/project/ProjectHero.tsx` | Immersive hero, centred name and line, two CTAs, fact bar from 1024 px |
+| `ProjectStory` | `src/components/project/ProjectStory.tsx` | Welcome split (text / 16 : 10 image); optional brochure button |
+| `ProjectSummary` | `src/components/project/ProjectSummary.tsx` | Grey band: aerial render + white card of label / value rows |
+| `ProjectResidences` | `src/components/project/ProjectResidences.tsx` | Residence tabs in the 56 / 44 showcase stage |
+| `ProjectArchitecture` | `src/components/project/ProjectArchitecture.tsx` | Edge-bleed drifting image + numbered design principles |
+| `ProjectLifestyle` | `src/components/project/ProjectLifestyle.tsx` | Dark band: sticky render beside planned amenities, each headline + life it supports |
+| `ProjectGallery` | `src/components/project/ProjectGallery.tsx` | Filmstrip + lightbox |
+| `ProjectClosing` | `src/components/project/ProjectClosing.tsx` | Interior render beside the closing line and register CTA |
+| `ProjectMore` | `src/components/project/ProjectMore.tsx` | Previous / next + other developments (only with 2+ published) |
+| `ProjectsPage`, `ProjectPage` | `src/pages/` | Section order |
 
 Content and copy: `src/content/site.ts` (navigation, contact), `src/content/footer.ts` (footer), `src/content/home.ts`
 (homepage), `src/content/about.ts` (About page) and `src/content/brand.ts` (reused brand messages);

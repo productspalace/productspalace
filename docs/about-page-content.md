@@ -134,11 +134,12 @@ from the band into "Our first address". Copy unchanged.
 - **Kicker:** Our first address · **H2:** Every Promise Needs a **First Proof**
 - **Status pill:** Planned pilot development
 - **Body:**
-  1. Our pilot development is where everything on this page is meant to become something you can
-     walk through and live in. It will bring every household in this story together behind one gate.
+  1. Serenova, our pilot development, is where everything on this page is meant to become something
+     you can walk through and live in. It will bring every household in this story together behind one gate.
   2. It is still being planned. We’ll share the location, the homes in full and the timeline once
      they are confirmed. For now, this is what we are planning, and why.
-- **Image:** chip "Planned", caption "Illustrative image, not the development".
+- **Image:** a supplied Serenova render (Dec 2026), chip "Planned", caption "Serenova. Design
+  visualisation, not a photograph."
 - **Planned features → the life they support** (all from the brand story):
 
 | Feature | Copy |
@@ -150,7 +151,7 @@ from the band into "Our first address". Copy unchanged.
 | Generous parking | Easy arrivals on ordinary evenings, and room for every guest when the family comes home. |
 | One protected, managed community | A gate that closes gently behind you, and quiet streets on the other side of it. |
 
-- **CTA:** Find your place → `/#first-address` (the homepage's first-address cards)
+- **CTA:** Discover Serenova → `/projects/serenova/` (was *Find your place* → `/#first-address`)
 
 ## 8. Closing: action
 
@@ -167,7 +168,7 @@ from the band into "Our first address". Copy unchanged.
 | Label | Destination | Works |
 | --- | --- | --- |
 | Who we build for | `#the-lives` (same page) | Smooth scroll |
-| Find your place | `/#first-address` | Loads the homepage and scrolls to the section |
+| Discover Serenova | `/projects/serenova/` | Opens the Serenova page |
 | Register your interest | `#contact` (footer on this page) | Smooth scroll to the form |
 | Header *Register interest* | `#contact` | Same |
 

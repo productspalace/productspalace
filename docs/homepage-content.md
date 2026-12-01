@@ -16,7 +16,7 @@ now carries one step of the Products Palace story:
 | 4 | Luxury, redefined (`ExpertiseSection.tsx`) | `#belief` | Aspiration and belief | "That's what luxury should mean." |
 | 5 | Our promise (`ProcessSection.tsx`) | `#promise` | Reassurance | "I know what I can count on." |
 | 6 | The moment (`TestimonialsSection.tsx`) | `#moment` | Imagination (the emotional peak) | "I want to come home like that." |
-| 7 | Our first address (`NewsSection.tsx`) | `#first-address` | Trust | "This is real, and it's coming." |
+| 7 | Our first address: Serenova (`NewsSection.tsx`) | `#first-address` | Trust | "This is real, and it's coming." |
 | 8 | Footer (`SiteFooter.tsx`) | `#contact` | Action | "I'd like to hear first." |
 
 Component file names still follow the reference layout so history stays readable. What each one
@@ -31,7 +31,7 @@ renders is defined by its content object.
 | `<title>` | Products Palace \| Luxury, for a purpose. |
 | Meta description | Homes planned for peace, privacy and unhurried time with the people you love. Two, three and four-bedroom maisonettes behind one gate. Luxury, for a purpose. |
 | Open Graph | Title as above; description "A home for the life you're working towards. Two, three and four-bedroom maisonettes behind one gate." |
-| Navigation | About (→ `/about/`) · Who we build for · Our promise · The homes. Since the About page was added, *Our story* in the header was replaced by *About*; the homepage's own story section is still at `#about`. Links are built in `src/content/site.ts` |
+| Navigation | About (→ `/about/`) · Developments (→ `/projects/`, Dec 2026) · Who we build for · Our promise. *The homes* (→ `#first-address`) was replaced by *Developments*; the section is still reached from the hero, the seasons slider and the footer. Since the About page was added, *Our story* in the header was replaced by *About*; the homepage's own story section is still at `#about`. Links are built in `src/content/site.ts` |
 | Header CTA | Register interest → `#contact` |
 | Loader | Official logo and the tagline *Luxury, for a purpose.*, `aria-label` "Loading Products Palace" |
 
@@ -147,22 +147,17 @@ The "Price from" and "Property type" fields were removed; no prices exist.
 
 ## 7. Our first address: trust
 
-- **Purpose:** show the first proof, honestly labelled as planned. It replaces the reference's
-  news articles.
-- **Brand principle:** "Every promise needs a first proof."
-- **Kicker:** Our first address · **Title:** Where the Story Begins
-- **Intro:** Every promise needs a first proof. Our pilot development will bring every household
-  in this story together behind one gate. We’ll share the full details of the homes in time. For
-  now, picture it.
-- **CTA:** Register your interest → `#contact`
-- **Cards** (each marked *Planned*):
-  - The homes: A maisonette for every season of life. Two, three and four-bedroom maisonettes,
-    each with its own boys’ quarters, so the help you rely on is close at hand and your privacy
-    stays your own.
-  - Community: Weekends that turn neighbours into friends. A padel court for the Saturday game,
-    and a play area where children can run within sight of home.
-  - Arriving: Room for every car, and every guest. Generous parking, so arriving home is never
-    the hardest part of the day, even when the whole family comes for Christmas.
+- **Purpose:** show the first proof, honestly labelled as planned. Since Dec 2026 it presents
+  **Serenova**, the featured development, in the reference's featured-project stage, and replaces
+  the three placeholder planned-feature cards. Full copy, intent and pending items:
+  `docs/serenova-content.md`.
+- **Kicker:** Our developments · **Title:** Places to Live. **Room to Become.**
+- **Intro:** Every Products Palace development begins with a simple belief: home should give you
+  more of the life you’ve worked so hard to build.
+- **Link:** Explore our developments → `/projects/`
+- **Stage:** chip *Our first address* · *Featured development* · *Planned* · **Serenova** · project
+  description · Residences / Status · CTA *Explore Serenova* → `/projects/serenova/` ·
+  visualisation note. Three preview renders below (Coming home · Inside · From above).
 
 ## 8. Footer: action
 
@@ -170,12 +165,12 @@ Shared by every page; content in `src/content/footer.ts`, layout reference in
 `docs/footer-reference-audit.md`.
 
 - **Follow panel:** Follow us + social icons once profile URLs are confirmed. Until then:
-  Our first address, button "Find your place" (→ first address).
+  Our first address, button "Discover Serenova" (→ `/projects/serenova/`).
 - **Register panel (`#contact`):** Let’s talk about home. Field "Your email address", button
   "Register interest", note "Be among the first to hear as the details of our first address are
   shared. Only what matters, and only when there is something worth saying.", confirmation
   "Thank you. We’ll be in touch as the details are shared."
-- **Columns:** logo + *Luxury, for a purpose.* · Useful links (Home, About us, Our promise) ·
+- **Columns:** logo + *Luxury, for a purpose.* · Useful links (Home, About us, Our developments, Serenova, Our promise) ·
   Office (Lagos, Nigeria; email and phone once confirmed) · Your next chapter: "You’ve worked hard
   for this life. Picture a home that gives you room to live it." button "Who we build for"
 - **Copyright:** Copyright © Products Palace 2026
@@ -199,5 +194,5 @@ Shared by every page; content in `src/content/footer.ts`, layout reference in
 | "Managed community" and the guard in the 7:15 pm scene | Hero bar, promises, moment | From the brand story; confirm how security will be run |
 | Whether every home size suits "the one who is building" | Seasons of life, slide 1 | The brand story does not tie this household to a size |
 | Brand film | Belief section | MISSING: the lightbox shows a placeholder notice |
-| All photography | `src/content/assets.ts` | TEMP stock. Several images show **swimming pools**, which are not planned; replace them before launch |
+| All photography (except the Serenova renders) | `src/content/assets.ts` | TEMP stock. Several images show **swimming pools**, which are not planned; replace them before launch |
 | Reversed (light) logo for dark surfaces | `brandAssets.logoReversed` in `assets.ts` | MISSING: the gold mark stands in on the transparent header and footer |

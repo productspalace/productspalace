@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- Shared head (favicon, viewport, loader styles, fonts): src/partials/head.html -->
+    <!-- @partial head -->
+    <!-- Copy mirrors `projectsMeta` in src/content/projects-page.ts. -->
+    <meta
+      name="description"
+      content="Products Palace developments: homes planned around peace, privacy and unhurried time with the people you love. Discover Serenova, our first address."
+    />
+    <meta property="og:title" content="Our Developments | Products Palace" />
+    <meta
+      property="og:description"
+      content="Every great chapter begins somewhere. Places where ambition has room to grow and families find space to flourish."
+    />
+    <meta property="og:image" content="/assets/serenova/web/og-projects.jpg" />
+    <!-- PLACEHOLDER: add <link rel="canonical" href="https://<production-domain>/projects/" /> and og:url once the domain is confirmed. -->
+    <link
+      rel="preload"
+      as="image"
+      href="/assets/serenova/web/aerial-estate-1080.webp"
+      imagesrcset="/assets/serenova/web/aerial-estate-640.webp 640w, /assets/serenova/web/aerial-estate-1080.webp 1080w, /assets/serenova/web/aerial-estate-1536.webp 1536w"
+      imagesizes="100vw"
+      fetchpriority="high"
+    />
+    <title>Our Developments | Products Palace</title>
+  </head>
+  <body data-page="projects">
+    <!-- @partial loader -->
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

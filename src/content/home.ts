@@ -11,8 +11,9 @@
  * PLACEHOLDER must be confirmed by the business before launch.
  */
 import { brand, promises } from './brand'
-import { firstAddressImages, peopleImages, promiseImages, type ImageAsset } from './assets'
-import { anchors, followLabel, onThisPage, registerInterest } from './site'
+import { peopleImages, promiseImages, type ImageAsset } from './assets'
+import { featuredProject } from './projects'
+import { anchors, followLabel, onThisPage, projectRoute, registerInterest, routes, type Link } from './site'
 
 // Homepage links point at homepage sections, so they stay relative.
 const to = onThisPage
@@ -185,30 +186,21 @@ export const moment = {
 /* 7. Our first address: trust                                                 */
 /* -------------------------------------------------------------------------- */
 
+/**
+ * The featured development (Serenova today), in the reference's project-showcase
+ * stage. Project facts, images and description come from src/content/projects/;
+ * only the section's framing lives here. Keeps the `#first-address` anchor, which the
+ * hero, the seasons slider and other pages link to.
+ */
 export const firstAddress = {
-  kicker: 'Our first address',
-  title: 'Where the Story Begins',
-  intro: 'Every promise needs a first proof. Our pilot development will bring every household in this story together behind one gate. We’ll share the full details of the homes in time. For now, picture it.',
-  cta: registerInterest,
-  status: 'Planned',
-  features: [
-    {
-      category: 'The homes',
-      title: 'A maisonette for every season of life',
-      text: 'Two, three and four-bedroom maisonettes, each with its own boys’ quarters, so the help you rely on is close at hand and your privacy stays your own.',
-      image: firstAddressImages[0],
-    },
-    {
-      category: 'Community',
-      title: 'Weekends that turn neighbours into friends',
-      text: 'A padel court for the Saturday game, and a play area where children can run within sight of home.',
-      image: firstAddressImages[1],
-    },
-    {
-      category: 'Arriving',
-      title: 'Room for every car, and every guest',
-      text: 'Generous parking, so arriving home is never the hardest part of the day, even when the whole family comes for Christmas.',
-      image: firstAddressImages[2],
-    },
-  ],
+  kicker: 'Our developments',
+  title: ['Places to Live. ', 'Room to Become.'] as const,
+  intro: 'Every Products Palace development begins with a simple belief: home should give you more of the life you’ve worked so hard to build.',
+  link: { label: 'Explore our developments', href: routes.projects } satisfies Link,
+  project: featuredProject,
+  imageLabel: 'Our first address',
+  panelLabel: 'Featured development',
+  detailLabels: { residences: 'Residences', status: 'Status' },
+  cta: { label: `Explore ${featuredProject.name}`, href: projectRoute(featuredProject.slug) } satisfies Link,
+  previewsLabel: `More of ${featuredProject.name}`,
 }
