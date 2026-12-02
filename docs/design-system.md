@@ -87,15 +87,30 @@ homepage and About system (`kicker`, `type-h2`, `btn-ink`, `btn-primary`, `link-
 | --- | --- | --- |
 | `ImageAsset.srcSet` + `visualisation` | `src/content/assets.ts` | Responsive candidates (`AssetImage` passes them on with a `sizes` hint; default `100vw`). `visualisation: true` marks renders |
 | `ImageLabel`, `ImageCaption` | `src/components/ui/ImageLabel.tsx` | Blurred dark chip with a pulsing brass dot over imagery; bottom-left caption over a gradient ("Design visualisation"). `ImageCaption as="span"` inside links |
-| `aria-[current]:` nav styling | `SiteHeader`, `MobileMenu` | Styles both `aria-current="page"` and `"true"` (a development page under *Developments*) |
+| `aria-[current]:` nav styling | `SiteHeader`, `MobileMenu` | Styles both `aria-current="page"` and `"true"` (a project page under *Projects*) |
 | Residence tabs | `ProjectResidences.tsx` | WAI-ARIA tabs (arrows, Home, End); the brass rule under the active tab scales in (`ease-luxe`, 500 ms) and the image cross-fades with a slow zoom, as in the seasons slider |
 | Filmstrip gallery | `ProjectGallery.tsx` | Scroll-snap track of images at a fixed height and their own width, so no render is cropped; native `<dialog>` lightbox (arrow keys, Escape, scroll lock) |
+
+## Additions made for the Get in Touch dialog and logo refinement
+
+Reference: Palton Morgan Holdings' Get in Touch pop-up and logo proportions
+(`docs/enquiry-and-logo-refinement.md`). Colours, fonts and spacing are unchanged. The only new
+token is a validation colour.
+
+| Addition | Where | Use |
+| --- | --- | --- |
+| `--color-error` (`#a63d2a`, 6 : 1 on white) | `theme.css` | Form validation only: invalid field border, error text (`text-error`, `border-error`) |
+| `field` | `utilities.css` | Filled, square input / select / textarea: stone-50 fill, hairline border, 52 px min height, 16 px text (no iOS zoom); brass border and soft brass ring on focus; `aria-invalid` turns the border `error` |
+| `field-label` | `utilities.css` | 12 px uppercase tracked label above a field |
+| `chevron-down` icon | `Icon.tsx` | Select affordance |
+| Logo sizes | `Logo.tsx` (`logoSizes`) | `header`: lock-up 136 px wide in the 64 px condensed bar, mark 40 px in the 104 px transparent bar. `compact`: lock-up 110 px (124 px from 768 px). `footer`: mark 48 px. Loader: 128 / 160 px (`head.html`) |
+| Dialog motion | `GetInTouchModal.tsx` | Espresso veil (75 %) fades in 0.5 s; the card rises 32 px over 0.8 s (`power3.out`); rows settle with a 40 ms stagger. Out: card drops and fades in 0.32 s, veil 0.4 s. Reduced motion: 0.2 s fades |
 
 ## UI registry
 
 | Component | File | Notes |
 | --- | --- | --- |
-| `Logo`, `LogoMark` | `src/components/ui/Logo.tsx` | Official artwork from `brandAssets`; size with a height class. `tone="light"` (dark surfaces) shows the gold mark until a reversed lock-up exists |
+| `Logo`, `LogoMark` | `src/components/ui/Logo.tsx` | Official artwork from `brandAssets`. `Logo` takes a named `size` (`header` 136 px lock-up / 40 px mark, `compact` 110 px (124 px from 768 px), `footer` 48 px mark), defined once in `logoSizes`; `LogoMark` (decorative) takes a height class. `tone="light"` (dark surfaces) shows the gold mark until a reversed lock-up exists |
 | `Icon` | `src/components/ui/Icon.tsx` | Arrows, close, play, pin, mail, phone, star, sparkle, diamond, quote, social glyphs |
 | `AssetImage` | `src/components/ui/AssetImage.tsx` | Renders an `ImageAsset` from the registry |
 | `SectionHeading`, `Highlight` | `src/components/ui/SectionHeading.tsx` | Kicker + H2; `effect="fade" | "split-scale"` |
@@ -104,7 +119,7 @@ homepage and About system (`kicker`, `type-h2`, `btn-ink`, `btn-primary`, `link-
 | `useParallax` | `src/hooks/useParallax.ts` | In-frame image drift (see the selective refinement additions) |
 | `Loader` | `src/components/layout/Loader.tsx` + `src/partials/` | "Coming home": CSS intro in the HTML, GSAP arched-doorway exit in React (see docs/architecture.md) |
 | `SiteHeader`, `MobileMenu` | `src/components/layout/` | Transparent / sticky / mobile variants |
-| `SiteFooter` | `src/components/layout/SiteFooter.tsx` | Sujimoto-referenced: follow / register band, four columns, copyright bar (see `docs/footer-reference-audit.md`) |
+| `SiteFooter` | `src/components/layout/SiteFooter.tsx` | Sujimoto-referenced: follow / "Let’s talk about home" band (its button opens the enquiry dialog), four columns, copyright bar (see `docs/footer-reference-audit.md`) |
 | `ScrollTopButton`, `CustomCursor` | `src/components/layout/` | Floating utilities |
 | `Hero` | `src/components/home/Hero.tsx` | Film or slideshow, headline block, social rail, first-address highlights bar |
 | `AboutSection` | `src/components/home/AboutSection.tsx` | Our story; includes the lifestyle mosaic |
@@ -122,13 +137,13 @@ homepage and About system (`kicker`, `type-h2`, `btn-ink`, `btn-primary`, `link-
 | `OurPeople` | `src/components/about/OurPeople.tsx` | Four households: sticky cross-fading image (desktop), numerals, per-household images below 1200 px |
 | `OurPromise` | `src/components/about/OurPromise.tsx` | Dark promise band over one drifting photograph: five centred columns from xl (3 + 2 lg, 2 per row md, list on phones), brass initials in hairline circles, scroll-drawn hairline into the next section |
 | `FirstAddress` | `src/components/about/FirstAddress.tsx` | Planned pilot: split with "Planned" chip and illustrative caption, six feature → purpose items |
-| `AboutCTA` | `src/components/about/AboutCTA.tsx` | Closing quote block and register CTA |
+| `AboutCTA` | `src/components/about/AboutCTA.tsx` | Closing quote block and Get in Touch CTA |
 | `AboutPage` | `src/pages/AboutPage.tsx` | About section order (grey band wraps purpose + people) |
 | `ImageLabel`, `ImageCaption` | `src/components/ui/ImageLabel.tsx` | Image chip and visualisation caption |
 | `ProjectsHero` | `src/components/projects/ProjectsHero.tsx` | Centred banner over a tinted render (reference: listing hero) |
 | `ProjectsPhilosophy` | `src/components/projects/ProjectsPhilosophy.tsx` | How we plan: heading + copy, three numbered principles |
 | `ProjectPortfolio`, `ProjectCard` | `src/components/projects/` | Published developments: one → featured card (image 7/12, facts, CTA); several → 3-column grid cards (image 367 : 268, serif name, pin + location or status). Hover: the `media` zoom |
-| `ProjectsClosing` | `src/components/projects/ProjectsClosing.tsx` | Centred invitation, register + discover |
+| `ProjectsClosing` | `src/components/projects/ProjectsClosing.tsx` | Centred invitation, Get in Touch + discover |
 | `ProjectHero` | `src/components/project/ProjectHero.tsx` | Immersive hero, centred name and line, two CTAs, fact bar from 1024 px |
 | `ProjectStory` | `src/components/project/ProjectStory.tsx` | Welcome split (text / 16 : 10 image); optional brochure button |
 | `ProjectSummary` | `src/components/project/ProjectSummary.tsx` | Grey band: aerial render + white card of label / value rows |
@@ -136,8 +151,11 @@ homepage and About system (`kicker`, `type-h2`, `btn-ink`, `btn-primary`, `link-
 | `ProjectArchitecture` | `src/components/project/ProjectArchitecture.tsx` | Edge-bleed drifting image + numbered design principles |
 | `ProjectLifestyle` | `src/components/project/ProjectLifestyle.tsx` | Dark band: sticky render beside planned amenities, each headline + life it supports |
 | `ProjectGallery` | `src/components/project/ProjectGallery.tsx` | Filmstrip + lightbox |
-| `ProjectClosing` | `src/components/project/ProjectClosing.tsx` | Interior render beside the closing line and register CTA |
-| `ProjectMore` | `src/components/project/ProjectMore.tsx` | Previous / next + other developments (only with 2+ published) |
+| `ProjectClosing` | `src/components/project/ProjectClosing.tsx` | Interior render beside the closing line and Get in Touch CTA |
+| `ProjectMore` | `src/components/project/ProjectMore.tsx` | Previous / next + other projects (only with 2+ published) |
+| `EnquiryProvider`, `useEnquiry` | `src/components/enquiry/`, `src/hooks/useEnquiry.ts` | One dialog per page; `useEnquiry()({ project, residence })` opens it |
+| `GetInTouchButton` | `src/components/enquiry/GetInTouchButton.tsx` | Every Get in Touch control (takes any button classes; `project`, `residence`, `onBeforeOpen`) |
+| `GetInTouchModal`, `EnquiryForm` | `src/components/enquiry/` | Native `<dialog>` with GSAP entrance; two-column form (one column below 640 px), honest success / failure states |
 | `ProjectsPage`, `ProjectPage` | `src/pages/` | Section order |
 
 Content and copy: `src/content/site.ts` (navigation, contact), `src/content/footer.ts` (footer), `src/content/home.ts`

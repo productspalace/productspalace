@@ -1,13 +1,13 @@
 import { projectsAnchors, projectsClosing } from '../../content/projects-page'
 import { revealDelay } from '../../lib/reveal'
+import { GetInTouchButton } from '../enquiry/GetInTouchButton'
 import { Icon } from '../ui/Icon'
 import { LogoMark } from '../ui/Logo'
 import { Highlight } from '../ui/SectionHeading'
 
 /**
  * Closing invitation: a quiet, centred block before the footer. The primary action
- * opens the footer's register form (#contact), the shared enquiry path; the second
- * leads to the featured development.
+ * opens the shared Get in Touch dialog; the second leads to the featured project.
  */
 export function ProjectsClosing() {
   const [before, highlight] = projectsClosing.title
@@ -25,9 +25,7 @@ export function ProjectsClosing() {
           {projectsClosing.text}
         </p>
         <div data-reveal="up" style={revealDelay(500)} className="mt-10 flex flex-wrap items-center justify-center gap-x-10 gap-y-6">
-          <a href={projectsClosing.cta.href} className="btn btn-ink">
-            {projectsClosing.cta.label}
-          </a>
+          <GetInTouchButton className="btn btn-ink">{projectsClosing.cta.label}</GetInTouchButton>
           <a href={projectsClosing.secondary.href} className="link-arrow">
             {projectsClosing.secondary.label}
             <Icon name="arrow-right" size={19} />

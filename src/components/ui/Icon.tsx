@@ -6,6 +6,7 @@ const paths = {
   'arrow-left': <path d="M20 12H5m6-6-6 6 6 6" />,
   'arrow-up': <path d="M12 20V5m-6 6 6-6 6 6" />,
   close: <path d="M6 6l12 12M18 6 6 18" />,
+  'chevron-down': <path d="m6 9 6 6 6-6" />,
   play: <path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none" />,
   pin: (
     <>

@@ -7,7 +7,7 @@
  */
 import { brand } from './brand'
 import { featuredProject } from './projects'
-import { anchors, contact, followLabel, homeSection, projectRoute, routes, socials, type Link } from './site'
+import { anchors, contact, followLabel, getInTouch, homeSection, projectRoute, routes, socials, type Link } from './site'
 
 /** A placeholder URL is never rendered as a link in the footer. */
 const isConfirmed = (href: string) => href !== '' && href !== '#'
@@ -24,13 +24,11 @@ export const footer = {
       title: 'Our first address',
       cta: { label: `Discover ${featuredProject.name}`, href: projectRoute(featuredProject.slug) } satisfies Link,
     },
-    /** Target of every "Register your interest" link on the site (`#contact`). */
+    /** `#contact`. Its button opens the shared enquiry dialog (src/components/enquiry/). */
     register: {
       title: 'Let’s talk about home',
-      placeholder: 'Your email address',
-      button: 'Register interest',
+      button: getInTouch.label,
       note: 'Be among the first to hear as the details of our first address are shared. Only what matters, and only when there is something worth saying.',
-      success: 'Thank you. We’ll be in touch as the details are shared.',
     },
   },
 
@@ -42,7 +40,7 @@ export const footer = {
     items: [
       { label: 'Home', href: routes.home },
       { label: 'About us', href: routes.about },
-      { label: 'Our developments', href: routes.projects },
+      { label: 'Our projects', href: routes.projects },
       { label: featuredProject.name, href: projectRoute(featuredProject.slug) },
       { label: 'Our promise', href: homeSection(anchors.promise) },
       // PENDING: add 'Privacy policy' once the page exists.

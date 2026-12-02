@@ -182,7 +182,7 @@ export type Project = {
   /** Downloadable brochure. Renders a button only when set. */
   brochure?: { label: string; href: string }
 
-  /** What the enquiry asks for. The form itself is the shared footer panel (#contact). */
+  /** The enquiry action. Its button opens the shared enquiry dialog with this project selected. */
   enquiry: {
     label: string
     /** Supporting line near the call to action. */

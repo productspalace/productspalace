@@ -39,7 +39,7 @@ No router library: the site is a **multi-page build**, like the reference site.
 
 ## Projects
 
-Developments are data, not pages. `src/content/projects/` holds one file per development
+Projects are data, not pages. `src/content/projects/` holds one file per project
 (`serenova.ts`), their shared type (`types.ts`) and the registry (`index.ts`: `projects`,
 `publishedProjects`, `featuredProject`, `getProject`, `adjacentProjects`). Everything else
 reads from there:
@@ -48,9 +48,9 @@ reads from there:
 | --- | --- |
 | Homepage `#first-address` (`NewsSection.tsx`) | `featuredProject` (first published project with `featured: true`) |
 | Projects page (`ProjectPortfolio`, `ProjectCard`) | `publishedProjects`: one project renders as a single featured card; two or more as the 3-column grid. No empty slots, filters or pagination |
-| Development page (`src/components/project/*`) | `getProject(data-project)`; every section returns `null` when its data is missing, so optional fields never leave empty headings |
-| Previous / next and other developments (`ProjectMore`) | Rendered only when more than one project is published |
-| Header, mobile menu, footer | `routes.projects`, `projectRoute(slug)` in `src/content/site.ts`; *Developments* is `aria-current="page"` on `/projects/` and `"true"` on a development page (`NavLink.section`) |
+| Project page (`src/components/project/*`) | `getProject(data-project)`; every section returns `null` when its data is missing, so optional fields never leave empty headings |
+| Previous / next and other projects (`ProjectMore`) | Rendered only when more than one project is published |
+| Header, mobile menu, footer | `routes.projects`, `projectRoute(slug)` in `src/content/site.ts`; *Projects* is `aria-current="page"` on `/projects/` and `"true"` on a project page (`NavLink.section`) |
 | `vite.config.ts` | `publishedProjects`: adds a build input per published project, a trailing-slash redirect for it, and fills its `{{project.*}}` tokens |
 
 **Development page metadata.** `projects/serenova/index.html` is a template: its
@@ -77,7 +77,8 @@ Set `published: false` to keep a development out of every page and the build.
 
 - `src/content/site.ts` builds every cross-page link: `routes.about`, `routes.projects`,
   `projectRoute('serenova')` → `/projects/serenova/`, `homeSection('promise')`
-  → `/#promise`, `onThisPage('contact')` → `#contact` (the footer exists on every page).
+  → `/#promise`, `onThisPage('contact')` → `#contact` (the footer's "Let’s talk about home"
+  panel, on every page).
 - `useAnchorScroll` (in `App`) intercepts clicks on links to the **current document** (`#x`, or
   `/#x` while on the homepage, or a link to the page itself) and scrolls with Lenis, clearing the
   fixed header. Links to other pages navigate normally. After the loader has gone it also scrolls
@@ -86,13 +87,34 @@ Set `published: false` to keep a development out of every page and the build.
 - Active navigation: `NavLink.page` + `ariaCurrent()` set `aria-current="page"`.
 - Scroll restoration on back/forward is the browser's own.
 
+## Enquiries (Get in Touch)
+
+Every *Get in Touch* control opens one shared dialog on the page you are on; nothing navigates
+to a form. Details, reference audit and the backend contract: docs/enquiry-and-logo-refinement.md.
+
+- `EnquiryProvider` (`src/components/enquiry/`, mounted once in `App`) owns the dialog and gives
+  `useEnquiry()` (`src/hooks/useEnquiry.ts`) its opener. `GetInTouchButton` is the trigger used
+  by the header, mobile menu, footer panel (`#contact`) and every page CTA. It is a `<button>`
+  with `aria-haspopup="dialog"`, not a link.
+- Project context: `GetInTouchButton project="…" residence="…"` preselects the project and
+  residence type. On a project page every opening defaults to that project
+  (`currentProjectSlug`), so the header and footer buttons select Serenova there too.
+- `GetInTouchModal` is a native modal `<dialog>` (inert page, focus kept inside, Escape), animated
+  with GSAP. It takes a `setScrollLocked` lock, which is reference-counted, so the mobile menu
+  can hand over to it. It carries `data-lenis-prevent`, so it scrolls when the form is taller
+  than the screen. It never opens while the loader covers the page.
+- `EnquiryForm` + `src/lib/enquiry.ts`: validation, payload and submission. It shows success
+  only when `VITE_ENQUIRY_ENDPOINT` answers 2xx. With no endpoint set it says the message was
+  not sent.
+
 ## Loading and motion
 
 - One loader for every page, "Coming home" (`src/partials/loader.html`, critical CSS in
   `src/partials/head.html`, exit in `src/components/layout/Loader.tsx`):
   1. Intro, pure CSS so it plays before any script arrives: on a stone-50 field the official logo
      rises into a mask window (0.05–0.85 s), a brass hairline draws beneath it (0.3–1 s) and the
-     tagline settles (0.45–1.1 s).
+     tagline settles (0.45–1.1 s). The logo is deliberately small: 128 px wide on phones, 160 px
+     from 768 px (it was 260 px until Dec 2026).
   2. Exit, a GSAP timeline that starts once `window.load` has fired (capped at 3.5 s) and the intro
      has played (capped at 1.6 s): the composition lifts away, then two arched doorways (evenodd
      `clip-path`, sized to just clear the viewport) open from the bottom edge, the light front
@@ -115,32 +137,34 @@ Set `published: false` to keep a development out of every page and the build.
 ```text
 index.html, about/index.html     page entries (static metadata)
 projects/index.html              Projects page entry
-projects/<slug>/index.html       development page entries (copies of one template)
+projects/<slug>/index.html       project page entries (copies of one template)
 scripts/serenova-derivatives.py  WebP derivatives of the supplied Serenova images (Pillow)
 vite.config.ts                   pages, html partials, trailing-slash redirect
 src/
   main.tsx                       picks the page for this document
-  App.tsx                        shared shell
+  App.tsx                        shared shell (+ EnquiryProvider)
   partials/                      head.html, loader.html, project-head.html (injected at build)
   pages/                         HomePage, AboutPage, ProjectsPage, ProjectPage (section order only)
   components/
     layout/                      SiteHeader, MobileMenu, SiteFooter, Loader, ScrollTopButton, CustomCursor
+    enquiry/                     EnquiryProvider, GetInTouchModal, EnquiryForm, GetInTouchButton
     ui/                          Logo, Icon, AssetImage, SectionHeading, CarouselNav, SocialRail
     home/                        homepage sections
     about/                       About sections
     projects/                    Projects page sections + ProjectCard
-    project/                     development page sections (one template)
+    project/                     project page sections (one template)
   content/
     site.ts                      routes, anchors, navigation, socials, contact
     footer.ts                    footer copy and link groups (renders only confirmed contact details)
     brand.ts                     reused brand messages (tagline, promises)
     home.ts, about.ts            page copy
     projects-page.ts             Projects page copy
-    project-page.ts              labels shared by development pages
-    projects/                    one file per development + types + registry
+    project-page.ts              labels shared by project pages
+    enquiry.ts                   Get in Touch dialog copy, project and residence options
+    projects/                    one file per project + types + registry
     assets.ts                    every image / film reference
-  hooks/                         useAnchorScroll, useRevealOnScroll, useScrolledPast, useSnapTrack
-  lib/                           gsap.ts, smooth-scroll.ts, page.ts, reveal.ts
+  hooks/                         useAnchorScroll, useRevealOnScroll, useScrolledPast, useSnapTrack, useEnquiry
+  lib/                           gsap.ts, smooth-scroll.ts, page.ts, reveal.ts, enquiry.ts
   styles/                        theme.css (tokens), base.css, utilities.css, motion.css
 ```
 

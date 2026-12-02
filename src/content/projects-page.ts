@@ -1,5 +1,5 @@
 /**
- * Projects listing page (/projects/) copy. The developments themselves come from
+ * Projects listing page (/projects/) copy. The projects themselves come from
  * ./projects/ (one file each), so this page never needs editing to list a new one.
  *
  * Voice: docs/brand-voice.md. Section intent: docs/serenova-content.md ("Projects page").
@@ -8,24 +8,24 @@
 import { serenovaImages } from './assets'
 import { brand } from './brand'
 import { featuredProject, publishedProjects } from './projects'
-import { projectRoute, registerInterest, type Link } from './site'
+import { getInTouch, projectRoute, type Link } from './site'
 
 export const projectsAnchors = {
   top: 'top',
   philosophy: 'how-we-plan',
-  portfolio: 'developments',
+  portfolio: 'portfolio',
   closing: 'begin',
 } as const
 
 /** Mirrors the static tags in projects/index.html (crawlers read those, not this). */
 export const projectsMeta = {
-  title: `Our Developments | ${brand.name}`,
+  title: `Our Projects | ${brand.name}`,
   description:
-    'Products Palace developments: homes planned around peace, privacy and unhurried time with the people you love. Discover Serenova, our first address.',
+    'Products Palace projects: homes planned around peace, privacy and unhurried time with the people you love. Discover Serenova, our first address.',
 }
 
 export const projectsHero = {
-  kicker: 'Our developments',
+  kicker: 'Our projects',
   title: 'Every great chapter begins somewhere.',
   text: 'We create places where ambition has room to grow, families find space to flourish, and everyday life becomes something worth coming home to.',
   image: serenovaImages.aerialEstate,
@@ -48,7 +48,7 @@ export const projectsPhilosophy = {
 
 export const projectsPortfolio = {
   kicker: 'The portfolio',
-  title: publishedProjects.length > 1 ? 'Our Developments' : 'Our First Address',
+  title: publishedProjects.length > 1 ? 'Our Projects' : 'Our First Address',
   intro:
     publishedProjects.length > 1
       ? 'Each one planned around the lives of the people who will call it home.'
@@ -64,8 +64,8 @@ export const projectsPortfolio = {
 
 export const projectsClosing = {
   title: ['The Life You’re Building Deserves ', 'a Place of Its Own'] as const,
-  text: 'Register your interest and be among the first to hear as our developments take shape.',
-  cta: registerInterest,
+  text: 'Get in touch and be among the first to hear as our projects take shape.',
+  cta: getInTouch,
   secondary: { label: `Discover ${featuredProject.name}`, href: projectRoute(featuredProject.slug) } satisfies Link,
   signature: brand.tagline,
 }

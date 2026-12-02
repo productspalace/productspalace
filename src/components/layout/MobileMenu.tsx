@@ -2,10 +2,14 @@ import { useEffect, useRef } from 'react'
 import { mobileNav } from '../../content/site'
 import { ariaCurrent } from '../../lib/page'
 import { setScrollLocked } from '../../lib/smooth-scroll'
+import { GetInTouchButton } from '../enquiry/GetInTouchButton'
 import { Icon } from '../ui/Icon'
 import { Logo } from '../ui/Logo'
 
-/** Full-width white panel (below 1200px): close button, logo, divided link list. */
+/**
+ * Full-width white panel (below 1200px): close button, logo, divided link list and
+ * the Get in Touch action, which closes the menu before the enquiry dialog opens.
+ */
 export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
   const closeRef = useRef<HTMLButtonElement>(null)
   const onCloseRef = useRef(onClose)
@@ -33,6 +37,7 @@ export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => vo
       aria-modal="true"
       aria-label="Menu"
       inert={!open}
+      data-lenis-prevent
       className={`fixed inset-0 z-[60] overflow-y-auto bg-white xl:hidden ${
         open
           ? 'visible translate-x-0 [transition:translate_250ms_var(--ease-luxe),visibility_0s]'
@@ -50,7 +55,7 @@ export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => vo
       </button>
 
       <div className="px-7 pt-9 pb-12 md:px-10">
-        <Logo className="h-11" />
+        <Logo size="compact" />
         <nav aria-label="Mobile" className="mt-10">
           <ul>
             {mobileNav.map((item) => (
@@ -67,6 +72,7 @@ export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => vo
             ))}
           </ul>
         </nav>
+        <GetInTouchButton onBeforeOpen={onClose} className="btn btn-primary mt-9 min-h-12 w-full hover:text-fg" />
       </div>
     </div>
   )

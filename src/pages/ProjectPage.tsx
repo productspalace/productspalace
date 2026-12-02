@@ -7,8 +7,8 @@ import { ProjectMore } from '../components/project/ProjectMore'
 import { ProjectResidences } from '../components/project/ProjectResidences'
 import { ProjectStory } from '../components/project/ProjectStory'
 import { ProjectSummary } from '../components/project/ProjectSummary'
+import { projectLabels } from '../content/project-page'
 import { getProject } from '../content/projects'
-import { routes } from '../content/site'
 import { currentProjectSlug } from '../lib/page'
 
 /**
@@ -18,7 +18,7 @@ import { currentProjectSlug } from '../lib/page'
  * (docs/projects-reference-audit.md §1.3), adapted to the brand story:
  * hero (aspiration) → welcome (connection) → summary (facts) → residences
  * (imagination) → design (understanding) → life here (belonging) → gallery
- * (picture it) → closing (action) → other developments (when there are any).
+ * (picture it) → closing (action) → other projects (when there are any).
  */
 export function ProjectPage() {
   const project = getProject(currentProjectSlug)
@@ -26,9 +26,9 @@ export function ProjectPage() {
   if (!project) {
     return (
       <section className="container-page section pt-40 text-center">
-        <h1 className="type-h2">This development isn’t published yet.</h1>
-        <a href={routes.projects} className="link-arrow mt-8">
-          All developments
+        <h1 className="type-h2">This project isn’t published yet.</h1>
+        <a href={projectLabels.allProjects.href} className="link-arrow mt-8">
+          {projectLabels.allProjects.label}
         </a>
       </section>
     )

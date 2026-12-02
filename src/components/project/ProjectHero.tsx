@@ -2,13 +2,14 @@ import { projectAnchors, projectLabels } from '../../content/project-page'
 import type { Project } from '../../content/projects'
 import { onThisPage } from '../../content/site'
 import { revealDelay } from '../../lib/reveal'
+import { GetInTouchButton } from '../enquiry/GetInTouchButton'
 import { AssetImage } from '../ui/AssetImage'
 import { Icon } from '../ui/Icon'
 
 /**
  * Immersive hero (reference: the project banner, docs/projects-reference-audit.md §1.3):
  * the hero render full-bleed under the transparent header, a centred kicker, the
- * development's name, its line and two actions, and a fact bar on the hero's foot
+ * project's name, its line and two actions, and a fact bar on the hero's foot
  * from 1024 px (hidden on phones, as in the reference; the summary repeats the facts).
  *
  * No project-specific loader: the shared loader settles this section (`#main >
@@ -60,9 +61,9 @@ export function ProjectHero({ project }: { project: Project }) {
           {project.intro}
         </p>
         <div data-reveal="up" style={revealDelay(650)} className="mt-8 flex flex-wrap items-center justify-center gap-x-9 gap-y-5 md:mt-10">
-          <a href={projectLabels.register.href} className="btn btn-primary min-h-[3.125rem] hover:text-white">
-            {projectLabels.register.label}
-          </a>
+          <GetInTouchButton project={project.slug} className="btn btn-primary min-h-[3.125rem] hover:text-white">
+            {project.enquiry.label}
+          </GetInTouchButton>
           <a href={onThisPage(projectAnchors.story)} className="link-arrow text-white">
             {projectLabels.discover(project.name)}
             <Icon name="arrow-right" size={19} />

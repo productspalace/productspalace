@@ -3,6 +3,7 @@ import { heroFilm, heroSlides } from '../../content/assets'
 import { hero } from '../../content/home'
 import { anchors } from '../../content/site'
 import { prefersReducedMotion } from '../../lib/gsap'
+import { GetInTouchButton } from '../enquiry/GetInTouchButton'
 import { AssetImage } from '../ui/AssetImage'
 import { Icon } from '../ui/Icon'
 import { SocialRail } from '../ui/SocialRail'
@@ -121,9 +122,7 @@ function HeroIntro() {
           style={{ '--reveal-delay': '500ms' } as CSSProperties}
           className="mt-6 flex flex-wrap items-center gap-x-9 gap-y-4 md:mt-9"
         >
-          <a href={hero.cta.href} className="btn btn-primary min-h-[3.125rem] hover:text-white">
-            {hero.cta.label}
-          </a>
+          <GetInTouchButton className="btn btn-primary min-h-[3.125rem] hover:text-white">{hero.cta.label}</GetInTouchButton>
           <a href={hero.secondary.href} className="link-arrow hidden text-white md:inline-flex">
             {hero.secondary.label}
             <Icon name="arrow-right" size={19} />

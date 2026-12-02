@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import { EnquiryProvider } from './components/enquiry/EnquiryProvider'
 import { CustomCursor } from './components/layout/CustomCursor'
 import { Loader } from './components/layout/Loader'
 import { ScrollTopButton } from './components/layout/ScrollTopButton'
@@ -9,7 +10,8 @@ import { useRevealOnScroll } from './hooks/useRevealOnScroll'
 import { startSmoothScroll } from './lib/smooth-scroll'
 
 /**
- * Shell shared by every page: loader, header, footer and the floating utilities.
+ * Shell shared by every page: loader, header, footer, the floating utilities and the
+ * one "Get in Touch" enquiry dialog (EnquiryProvider).
  * Each page is its own HTML document (see vite.config.ts); main.tsx passes in the
  * page that document renders.
  */
@@ -22,7 +24,7 @@ const App = ({ children }: { children: ReactNode }) => {
   useRevealOnScroll(entered)
 
   return (
-    <>
+    <EnquiryProvider>
       <a
         href="#main"
         className="sr-only z-[110] bg-white px-4 py-3 text-fg focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
@@ -37,7 +39,7 @@ const App = ({ children }: { children: ReactNode }) => {
       <SiteFooter />
       <ScrollTopButton />
       <CustomCursor />
-    </>
+    </EnquiryProvider>
   )
 }
 

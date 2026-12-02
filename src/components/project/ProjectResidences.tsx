@@ -2,6 +2,7 @@ import { useRef, useState, type KeyboardEvent } from 'react'
 import { projectAnchors, projectLabels } from '../../content/project-page'
 import type { Project } from '../../content/projects'
 import { revealDelay } from '../../lib/reveal'
+import { GetInTouchButton } from '../enquiry/GetInTouchButton'
 import { AssetImage } from '../ui/AssetImage'
 import { Icon } from '../ui/Icon'
 import { ImageCaption } from '../ui/ImageLabel'
@@ -152,13 +153,15 @@ export function ProjectResidences({ project }: { project: Project }) {
                     <Icon name="diamond" size={14} aria-hidden="true" className="text-accent" />
                     {labels.withEvery}
                   </p>
-                  <a
-                    href={projectLabels.register.href}
-                    className="group flex w-full items-center justify-between gap-4 bg-accent px-5 py-4 text-[0.8125rem] font-bold tracking-[0.09em] text-accent-fg uppercase transition-[background-color,translate] duration-300 hover:-translate-y-[3px] hover:bg-brass-400"
+                  <GetInTouchButton
+                    project={project.slug}
+                    residence={r.id}
+                    aria-label={`${project.enquiry.label}: ${r.name}`}
+                    className="group flex w-full cursor-pointer items-center justify-between gap-4 bg-accent px-5 py-4 text-left text-[0.8125rem] font-bold tracking-[0.09em] text-accent-fg uppercase transition-[background-color,translate] duration-300 hover:-translate-y-[3px] hover:bg-brass-400"
                   >
-                    {projectLabels.register.label}
+                    {project.enquiry.label}
                     <Icon name="arrow-right" size={23} className="transition-transform duration-300 group-hover:translate-x-[5px]" />
-                  </a>
+                  </GetInTouchButton>
                 </div>
               </div>
             ))}

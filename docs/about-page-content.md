@@ -161,7 +161,7 @@ from the band into "Our first address". Copy unchanged.
   gate that closes gently behind you. A street that knows your name. A home that gives you back to
   yourself, and to the people you love.”
 - **Signature:** Products Palace · *Luxury, for a purpose.*
-- **CTA:** Register your interest → `#contact` (the register form in this page's footer)
+- **CTA:** Get in Touch → the enquiry dialog
 
 ## Calls to action on this page
 
@@ -169,8 +169,8 @@ from the band into "Our first address". Copy unchanged.
 | --- | --- | --- |
 | Who we build for | `#the-lives` (same page) | Smooth scroll |
 | Discover Serenova | `/projects/serenova/` | Opens the Serenova page |
-| Register your interest | `#contact` (footer on this page) | Smooth scroll to the form |
-| Header *Register interest* | `#contact` | Same |
+| Get in Touch | Enquiry dialog | Opens on this page |
+| Header *Get in Touch* | Enquiry dialog | Same |
 
 ## Unconfirmed information
 
@@ -181,6 +181,6 @@ from the band into "Our first address". Copy unchanged.
 | "A secure, managed community" | Promise: Safety; feature list | From the brand story; confirm how security will be run |
 | "Locations chosen with the commute in mind" | Promise: Time | From the brand story; confirm for the specific site |
 | Location, home details, timeline of the pilot | Section 7 | Deliberately not stated ("once they are confirmed") |
-| Register-interest form | Footer | Still has no backend (unchanged from the homepage) |
+| Enquiry backend | `src/lib/enquiry.ts` | No endpoint yet: the dialog validates and says the message was not sent |
 | All photography | `aboutImages`, `aboutPeopleImages` in `src/content/assets.ts` | TEMP placeholders; see `/asset-manifest.md` |
 | Canonical URL / `og:url` | `about/index.html` | Needs the production domain |

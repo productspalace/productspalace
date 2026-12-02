@@ -33,7 +33,7 @@ export const anchors = {
   promise: 'promise',
   moment: 'moment',
   firstAddress: 'first-address',
-  /** The register-interest panel at the top of the footer. Present on every page. */
+  /** The "Let’s talk about home" panel at the top of the footer. Present on every page. */
   contact: 'contact',
 } as const
 
@@ -43,8 +43,11 @@ export const homeSection = (id: string) => `${routes.home}#${id}`
 /** A section on the current page. */
 export const onThisPage = (id: string) => `#${id}`
 
-/** The one action the site converges on. Leads to the register form in the footer of whichever page you are on. */
-export const registerInterest: Link = { label: 'Register your interest', href: onThisPage(anchors.contact) }
+/**
+ * The one action the site converges on. Every "Get in Touch" control opens the shared
+ * enquiry dialog (src/components/enquiry/) on the page you are on; it is a button, not a link.
+ */
+export const getInTouch = { label: 'Get in Touch' } as const
 
 export type NavLink = Link & {
   /** Marks the item as the current page (aria-current="page"). */
@@ -55,7 +58,7 @@ export type NavLink = Link & {
 
 export const mainNav: NavLink[] = [
   { label: 'About', href: routes.about, page: 'about' },
-  { label: 'Developments', href: routes.projects, page: 'projects', section: ['project'] },
+  { label: 'Projects', href: routes.projects, page: 'projects', section: ['project'] },
   { label: 'Who we build for', href: homeSection(anchors.people) },
   { label: 'Our promise', href: homeSection(anchors.promise) },
 ]
@@ -79,7 +82,6 @@ export const followLabel = 'Follow us'
 
 /** Contact details. Unconfirmed values are `null` and are not rendered (see ./footer.ts). */
 export const contact = {
-  cta: { label: 'Register interest', href: onThisPage(anchors.contact) },
   // PLACEHOLDER: WhatsApp link (https://wa.me/<number>).
   whatsapp: { label: 'Chat with us on WhatsApp', href: onThisPage(anchors.contact) },
   // PENDING: full office address. The brand story places Products Palace in Lagos; nothing more specific is confirmed.

@@ -1,9 +1,9 @@
 /**
- * Labels shared by every development page (/projects/<slug>/). Project-specific copy
+ * Labels shared by every project page (/projects/<slug>/). Project-specific copy
  * lives in ./projects/<slug>.ts; this file only holds the template's own wording.
  * Layout reference: docs/projects-reference-audit.md §1.3.
  */
-import { registerInterest, routes, type Link } from './site'
+import { getInTouch, routes, type Link } from './site'
 
 export const projectAnchors = {
   top: 'top',
@@ -17,7 +17,7 @@ export const projectAnchors = {
 } as const
 
 export const projectLabels = {
-  register: registerInterest,
+  getInTouch,
   discover: (name: string) => `Discover ${name}`,
   factsTitle: 'At a glance',
   visualisation: 'Design visualisation',
@@ -36,11 +36,11 @@ export const projectLabels = {
     dialog: 'Gallery',
     of: 'of',
   },
-  allDevelopments: { label: 'All developments', href: routes.projects } satisfies Link,
+  allProjects: { label: 'All projects', href: routes.projects } satisfies Link,
   more: {
-    kicker: 'Our developments',
-    title: 'Other Developments',
-    previous: 'Previous development',
-    next: 'Next development',
+    kicker: 'Our projects',
+    title: 'Other Projects',
+    previous: 'Previous project',
+    next: 'Next project',
   },
 }

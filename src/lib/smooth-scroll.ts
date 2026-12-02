@@ -2,8 +2,13 @@ import Lenis from 'lenis'
 import { gsap, prefersReducedMotion, ScrollTrigger } from './gsap'
 
 let lenis: Lenis | null = null
-/** Remembered so a lock taken before Lenis starts (the loader) still applies to it. */
-let locked = false
+/**
+ * Open scroll locks. Counted, so overlays can hand over to each other (the mobile
+ * menu closing as the enquiry dialog opens) without one releasing the other's lock.
+ * Remembered so a lock taken before Lenis starts (the loader) still applies to it.
+ */
+let locks = 0
+const isLocked = () => locks > 0
 
 /** Header height that anchored sections should clear (matches the fixed bars). */
 const headerOffset = () => {
@@ -20,7 +25,7 @@ export function startSmoothScroll() {
 
   lenis = new Lenis({ autoRaf: false, lerp: 0.1 })
   lenis.on('scroll', ScrollTrigger.update)
-  if (locked) lenis.stop()
+  if (isLocked()) lenis.stop()
   const tick = (time: number) => lenis?.raf(time * 1000)
   gsap.ticker.add(tick)
   gsap.ticker.lagSmoothing(0)
@@ -44,10 +49,15 @@ export function scrollToTarget(target: string | number | HTMLElement) {
   window.scrollTo({ top, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
 }
 
-/** Pause / resume page scrolling (loader, mobile menu, lightbox). */
+/**
+ * Take (`true`) or release (`false`) a page-scroll lock (loader, mobile menu, lightboxes,
+ * enquiry dialog). The page scrolls again once every lock is released. Scrollable
+ * content inside a locked overlay needs `data-lenis-prevent`, or Lenis swallows its wheel
+ * and touch events.
+ */
 export function setScrollLocked(lock: boolean) {
-  locked = lock
-  document.documentElement.style.overflow = lock ? 'hidden' : ''
-  if (lock) lenis?.stop()
+  locks = Math.max(0, locks + (lock ? 1 : -1))
+  document.documentElement.style.overflow = isLocked() ? 'hidden' : ''
+  if (isLocked()) lenis?.stop()
   else lenis?.start()
 }

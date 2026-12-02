@@ -1,14 +1,15 @@
 import { projectAnchors, projectLabels } from '../../content/project-page'
 import type { Project } from '../../content/projects'
 import { revealDelay } from '../../lib/reveal'
+import { GetInTouchButton } from '../enquiry/GetInTouchButton'
 import { AssetImage } from '../ui/AssetImage'
 import { Icon } from '../ui/Icon'
 import { ImageCaption } from '../ui/ImageLabel'
 
 /**
- * Closing invitation: a warm interior beside the last words and the register action.
- * The action opens the footer's register form (#contact) just below, the site's one
- * enquiry path; the reference's on-page form and auto-opening modal are not used.
+ * Closing invitation: a warm interior beside the last words and the Get in Touch
+ * action, which opens the shared enquiry dialog with this project selected. The
+ * reference's on-page form and auto-opening modal are not used.
  */
 export function ProjectClosing({ project }: { project: Project }) {
   const closing = project.closing
@@ -30,11 +31,11 @@ export function ProjectClosing({ project }: { project: Project }) {
             {closing.text}
           </p>
           <div data-reveal="up" style={revealDelay(500)} className="mt-10 flex flex-wrap items-center gap-x-10 gap-y-6">
-            <a href={projectLabels.register.href} className="btn btn-ink">
+            <GetInTouchButton project={project.slug} className="btn btn-ink">
               {project.enquiry.label}
-            </a>
-            <a href={projectLabels.allDevelopments.href} className="link-arrow">
-              {projectLabels.allDevelopments.label}
+            </GetInTouchButton>
+            <a href={projectLabels.allProjects.href} className="link-arrow">
+              {projectLabels.allProjects.label}
               <Icon name="arrow-right" size={19} />
             </a>
           </div>

@@ -140,18 +140,23 @@ best · No. 1.
 
 ## 12. Calls to action
 
-- **Say what happens next.** The label must describe the destination: *Register your interest*
-  opens the registration form; *Who we build for* scrolls to the households; *See where they
-  begin* scrolls to the first address.
+- **Say what happens next.** The label must describe the destination: *Get in Touch* opens the
+  enquiry dialog on the page you are on; *Who we build for* scrolls to the households; *See where
+  they begin* scrolls to the first address.
 - **Invite; don't push.** No "now", "today", "hurry" or "limited".
-- **Two to five words, sentence case.** The design uppercases buttons.
-- **One primary action site-wide: register interest.** Until there are homes to view, everything
-  converges on it.
-- Approved set: *Register your interest*, *Register interest* (tight spaces), *Who we build for*,
-  *Find your place*, *See where they begin*, *Let’s talk about home* (contact heading).
-  For developments (Dec 2026): *Explore Serenova* / *Discover Serenova* (→ its page), *Explore our
-  developments* / *All developments* (→ `/projects/`). Registering interest stays the primary action
-  on every project page.
+- **Two to five words, sentence case.** The design uppercases buttons. Exception: the primary
+  action is written *Get in Touch* (capital T) wherever it appears, as one fixed label
+  (`getInTouch` in `src/content/site.ts`).
+- **One primary action site-wide: Get in Touch** (replaced *Register your interest*, Dec 2026).
+  Until there are homes to view, everything converges on it. In running text: "Get in touch and…".
+- Approved set: *Get in Touch*, *Who we build for*, *Find your place*, *See where they begin*,
+  *Let’s talk about home* (contact heading), *Send Enquiry* (the dialog's submit).
+  For projects: *Explore Serenova* / *Discover Serenova* (→ its page), *Explore all projects* /
+  *All projects* (→ `/projects/`). Get in Touch stays the primary action on every project page.
+- **Projects, not developments, in the interface.** Navigation, labels, headings, metadata and
+  buttons say *Projects* (*Our projects*, *Featured project*, *Project Summary*). *Development*
+  stays where it describes the work itself in running text ("every Products Palace development
+  begins with…", "our pilot development").
 - The same label may point to the nearest matching content: on the About page *Who we build for*
   scrolls to its own households section, and *Find your place* opens the homepage's first address.
 - Links between pages are built in `src/content/site.ts` (`routes`, `projectRoute()`,

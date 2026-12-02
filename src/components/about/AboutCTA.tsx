@@ -1,5 +1,6 @@
 import { aboutAnchors, aboutClosing } from '../../content/about'
 import { revealDelay } from '../../lib/reveal'
+import { GetInTouchButton } from '../enquiry/GetInTouchButton'
 import { Icon } from '../ui/Icon'
 import { Highlight } from '../ui/SectionHeading'
 
@@ -35,9 +36,7 @@ export function AboutCTA() {
           </figcaption>
         </figure>
         <div data-reveal="up" style={revealDelay(500)} className="mt-11">
-          <a href={aboutClosing.cta.href} className="btn btn-ink">
-            {aboutClosing.cta.label}
-          </a>
+          <GetInTouchButton className="btn btn-ink">{aboutClosing.cta.label}</GetInTouchButton>
         </div>
       </div>
     </section>

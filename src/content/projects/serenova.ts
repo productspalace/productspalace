@@ -69,7 +69,7 @@ export const serenova: Project = {
     { value: '2 · 3 · 4', label: 'Bedroom maisonettes' },
     { value: 'Boys’ quarters', label: 'With every home' },
     { value: 'Padel court', label: 'And a play area' },
-    { value: 'Planned', label: 'Development status' },
+    { value: 'Planned', label: 'Project status' },
   ],
 
   story: {
@@ -86,10 +86,10 @@ export const serenova: Project = {
 
   summaryCard: {
     kicker: 'At a glance',
-    title: 'Development Summary',
+    title: 'Project Summary',
     intro: 'The facts as they stand today. We’ll add the location, the timeline and the full details of each home as they are confirmed.',
     facts: [
-      { label: 'Development', value: 'Serenova' },
+      { label: 'Project', value: 'Serenova' },
       { label: 'Project type', value: 'Managed residential community' },
       { label: 'Residences', value: 'Two, three and four-bedroom maisonettes' },
       { label: 'With every home', value: 'Individual boys’ quarters' },
@@ -214,7 +214,7 @@ export const serenova: Project = {
 
   closing: {
     title: 'Picture the Evenings Ahead',
-    text: 'Register your interest and we’ll share Serenova’s details as they are confirmed: the location, the homes in full and the timeline.',
+    text: 'Get in touch and we’ll share Serenova’s details as they are confirmed: the location, the homes in full and the timeline.',
     image: img.living,
   },
 
@@ -222,7 +222,7 @@ export const serenova: Project = {
   brochure: undefined,
 
   enquiry: {
-    label: 'Register your interest',
+    label: 'Get in Touch',
     note: 'Be among the first to hear as Serenova’s details are confirmed.',
   },
 

@@ -58,6 +58,8 @@
   --color-accent: var(--color-brass-500);
   --color-accent-fg: var(--color-ink-900);
   --color-accent-ink: var(--color-brass-700);
+  /* Form validation only (enquiry dialog): warm terracotta, 6:1 on white. */
+  --color-error: #a63d2a;
 }
 
 @theme {

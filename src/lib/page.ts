@@ -14,7 +14,7 @@ export const currentProjectSlug = document.body.dataset.project
 
 /**
  * `aria-current` for a navigation link: "page" when it points at the current page,
- * "true" when the current page sits inside its section (a project page under Developments).
+ * "true" when the current page sits inside its section (a project page under Projects).
  */
 export const ariaCurrent = (page?: PageId, section?: PageId[]) => {
   if (page && page === currentPage) return 'page' as const

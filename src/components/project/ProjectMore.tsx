@@ -8,7 +8,7 @@ import { SectionHeading } from '../ui/SectionHeading'
 const labels = projectLabels.more
 
 /**
- * Previous / next development and "other developments" (reference: post navigation
+ * Previous / next project and "Other Projects" (reference: post navigation
  * and other projects). Renders nothing while only one development is published.
  */
 export function ProjectMore({ project }: { project: Project }) {

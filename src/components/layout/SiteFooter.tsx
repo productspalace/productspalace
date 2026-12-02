@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { footer } from '../../content/footer'
 import { anchors, routes } from '../../content/site'
 import { brand } from '../../content/brand'
+import { GetInTouchButton } from '../enquiry/GetInTouchButton'
 import { Icon } from '../ui/Icon'
 import { Logo } from '../ui/Logo'
 
@@ -11,7 +11,7 @@ import { Logo } from '../ui/Logo'
  * columns and a copyright bar. Below 1024 px everything stacks.
  */
 
-/* Band panels: 140 / 70 px padding on desktop (less below, where the register note
+/* Band panels: 140 / 70 px padding on desktop (less below, where the panel note
    sits, so the band keeps the reference's ~410 px height); 42 px when stacked. */
 const panel = 'px-gutter py-[2.625rem] text-center lg:px-[4.375rem] lg:pt-[8.75rem] lg:pb-[5.5rem]'
 const panelTitle = 'mt-5 font-display text-[1.875rem] leading-[1.1] font-normal'
@@ -57,61 +57,21 @@ function FollowPanel() {
   )
 }
 
-/** Register interest. No backend yet: the form validates and acknowledges locally. */
-function RegisterPanel() {
+/**
+ * "Let’s talk about home" (`#contact`, the reference's "Let’s Talk" panel). Its button
+ * opens the shared enquiry dialog, so the site has one enquiry form, not two.
+ */
+function TalkPanel() {
   const { register } = footer.band
-  const [sent, setSent] = useState(false)
-  const statusRef = useRef<HTMLParagraphElement>(null)
-
-  // The form unmounts on success, so move focus to the confirmation.
-  useEffect(() => {
-    if (sent) statusRef.current?.focus()
-  }, [sent])
-
-  const onSubmit = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    if (e.currentTarget.checkValidity()) setSent(true)
-  }
 
   return (
     <section id={anchors.contact} aria-labelledby="register-title" className={`bg-ink-800 ${panel}`}>
       <h2 id="register-title" className={panelTitle}>
         {register.title}
       </h2>
-
-      {!sent && (
-        <form
-          onSubmit={onSubmit}
-          className="mx-auto mt-[1.875rem] flex max-w-[26rem] flex-col items-center gap-3 sm:max-w-none sm:flex-row sm:justify-center lg:flex-col xl:flex-row"
-        >
-          <label htmlFor="register-email" className="sr-only">
-            Email address
-          </label>
-          <input
-            id="register-email"
-            type="email"
-            required
-            autoComplete="email"
-            placeholder={register.placeholder}
-            className="h-[2.375rem] w-full rounded-full border border-white/40 bg-transparent px-5 text-sm text-white transition-colors duration-300 placeholder:text-white/60 hover:border-white/70 sm:w-[16.5rem]"
-          />
-          <button
-            type="submit"
-            className="btn-pill flex-none [--pill-color:var(--color-accent)] [--pill-hover-fg:var(--color-ink-950)]"
-          >
-            {register.button}
-          </button>
-        </form>
-      )}
-      <p
-        ref={statusRef}
-        role="status"
-        tabIndex={-1}
-        className={sent ? 'mt-[1.875rem] text-sm leading-6 text-white/95 outline-none' : 'sr-only'}
-      >
-        {sent ? register.success : ''}
-      </p>
-
+      <GetInTouchButton className="btn-pill mt-[1.875rem] [--pill-color:var(--color-accent)] [--pill-hover-fg:var(--color-ink-950)]">
+        {register.button}
+      </GetInTouchButton>
       <p className="mx-auto mt-5 max-w-[26rem] text-xs leading-5 text-white/60">{register.note}</p>
     </section>
   )
@@ -124,7 +84,7 @@ export function SiteFooter() {
     <footer className="text-white">
       <div className="grid lg:grid-cols-2">
         <FollowPanel />
-        <RegisterPanel />
+        <TalkPanel />
       </div>
 
       <div className="bg-ink-950">
@@ -132,7 +92,7 @@ export function SiteFooter() {
           <div className="grid gap-7 lg:min-h-[9.375rem] lg:grid-cols-[minmax(max-content,19fr)_minmax(max-content,10fr)_minmax(max-content,23fr)_minmax(0,48fr)] lg:gap-x-6">
             <div>
               <a href={routes.home} aria-label={`${brand.name} home`} className="inline-block lg:mt-11">
-                <Logo tone="light" className="h-14" />
+                <Logo tone="light" size="footer" />
               </a>
               <p className={`mt-6 lg:mt-11 ${label}`}>{footer.tagline}</p>
             </div>

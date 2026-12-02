@@ -3,6 +3,7 @@ import { people } from '../../content/home'
 import { anchors } from '../../content/site'
 import { PARALLAX_LAYER, useParallax } from '../../hooks/useParallax'
 import { prefersReducedMotion } from '../../lib/gsap'
+import { GetInTouchButton } from '../enquiry/GetInTouchButton'
 import { AssetImage } from '../ui/AssetImage'
 import { Icon } from '../ui/Icon'
 import { Highlight } from '../ui/SectionHeading'
@@ -144,13 +145,10 @@ export function ProjectShowcase() {
                     <dd className="text-base leading-normal font-semibold text-fg lg:text-lg">{story.gives}</dd>
                   </div>
                 </dl>
-                <a
-                  href={people.cta.href}
-                  className="group flex w-full items-center justify-between gap-4 bg-accent px-5 py-4 text-[0.8125rem] font-bold tracking-[0.09em] text-accent-fg uppercase transition-[background-color,translate] duration-300 hover:-translate-y-[3px] hover:bg-brass-400"
-                >
+                <GetInTouchButton className="group flex w-full cursor-pointer items-center justify-between gap-4 bg-accent px-5 py-4 text-left text-[0.8125rem] font-bold tracking-[0.09em] text-accent-fg uppercase transition-[background-color,translate] duration-300 hover:-translate-y-[3px] hover:bg-brass-400">
                   {people.cta.label}
                   <Icon name="arrow-right" size={23} className="transition-transform duration-300 group-hover:translate-x-[5px]" />
-                </a>
+                </GetInTouchButton>
               </div>
 
               <div className="flex items-center justify-between gap-4 border-t border-line pt-[1.125rem] text-[0.6875rem] font-semibold tracking-[0.12em] text-fg-subtle uppercase">

@@ -16,7 +16,7 @@
 import { aboutImages, aboutPeopleImages, serenovaImages, type ImageAsset } from './assets'
 import { brand } from './brand'
 import { featuredProject } from './projects'
-import { onThisPage, projectRoute, registerInterest, type Link } from './site'
+import { getInTouch, onThisPage, projectRoute, type Link } from './site'
 
 /** Section anchors on the About page. */
 export const aboutAnchors = {
@@ -225,5 +225,5 @@ export const aboutClosing = {
   quote: 'For now, we simply invite you to picture it. A gate that closes gently behind you. A street that knows your name. A home that gives you back to yourself, and to the people you love.',
   signature: brand.name,
   tagline: brand.tagline,
-  cta: registerInterest,
+  cta: getInTouch,
 }

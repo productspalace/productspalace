@@ -13,7 +13,7 @@
 import { brand, promises } from './brand'
 import { peopleImages, promiseImages, type ImageAsset } from './assets'
 import { featuredProject } from './projects'
-import { anchors, followLabel, onThisPage, projectRoute, registerInterest, routes, type Link } from './site'
+import { anchors, followLabel, getInTouch, onThisPage, projectRoute, routes, type Link } from './site'
 
 // Homepage links point at homepage sections, so they stay relative.
 const to = onThisPage
@@ -26,7 +26,7 @@ export const hero = {
   eyebrow: brand.tagline,
   title: 'A home for the life you’re working towards.',
   text: 'Homes planned for peace at the end of the day, privacy to grow, and unhurried time with the people you love.',
-  cta: registerInterest,
+  cta: getInTouch,
   secondary: { label: 'Who we build for', href: to(anchors.people) },
   /** Facts about the pilot development, all from the brand story. Desktop bar at the foot of the hero. */
   highlights: {
@@ -79,7 +79,7 @@ export const people = {
   infoLabel: 'Picture it',
   detailLabels: { home: 'The home', gives: 'What it makes possible' },
   footer: 'Designed around real lives',
-  cta: registerInterest,
+  cta: getInTouch,
   labels: {
     region: 'The lives we design around',
     show: 'Show the story of',
@@ -187,19 +187,19 @@ export const moment = {
 /* -------------------------------------------------------------------------- */
 
 /**
- * The featured development (Serenova today), in the reference's project-showcase
+ * The featured project (Serenova today), in the reference's project-showcase
  * stage. Project facts, images and description come from src/content/projects/;
  * only the section's framing lives here. Keeps the `#first-address` anchor, which the
  * hero, the seasons slider and other pages link to.
  */
 export const firstAddress = {
-  kicker: 'Our developments',
+  kicker: 'Our projects',
   title: ['Places to Live. ', 'Room to Become.'] as const,
   intro: 'Every Products Palace development begins with a simple belief: home should give you more of the life you’ve worked so hard to build.',
-  link: { label: 'Explore our developments', href: routes.projects } satisfies Link,
+  link: { label: 'Explore all projects', href: routes.projects } satisfies Link,
   project: featuredProject,
   imageLabel: 'Our first address',
-  panelLabel: 'Featured development',
+  panelLabel: 'Featured project',
   detailLabels: { residences: 'Residences', status: 'Status' },
   cta: { label: `Explore ${featuredProject.name}`, href: projectRoute(featuredProject.slug) } satisfies Link,
   previewsLabel: `More of ${featuredProject.name}`,

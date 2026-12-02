@@ -46,11 +46,11 @@ used for an amenity it does not show. Details: `/asset-manifest.md`.
 Replaces the three placeholder planned-feature cards. Keeps its anchor and its place in the story
 (trust, after the 7:15 pm moment), and takes the reference's featured-project stage.
 
-- **Kicker:** Our developments · **H2:** Places to Live. **Room to Become.**
+- **Kicker:** Our projects · **H2:** Places to Live. **Room to Become.**
 - **Intro:** Every Products Palace development begins with a simple belief: home should give you
   more of the life you’ve worked so hard to build.
-- **Link:** Explore our developments → `/projects/`
-- **Stage:** image chip *Our first address*; panel *Featured development*, status *Planned*, H3
+- **Link:** Explore all projects → `/projects/`
+- **Stage:** image chip *Our first address*; panel *Featured project*, status *Planned*, H3
   *Serenova*, the project description, details (Residences: two, three and four-bedroom
   maisonettes · Status: Planned), CTA *Explore Serenova* → `/projects/serenova/`, and the
   visualisation note.
@@ -61,27 +61,27 @@ Replaces the three placeholder planned-feature cards. Keeps its anchor and its p
 
 | # | Section | Copy | Purpose |
 | --- | --- | --- | --- |
-| 1 | Hero | *Our developments* / **Every great chapter begins somewhere.** / We create places where ambition has room to grow, families find space to flourish, and everyday life becomes something worth coming home to. | Aspiration |
+| 1 | Hero | *Our projects* / **Every great chapter begins somewhere.** / We create places where ambition has room to grow, families find space to flourish, and everyday life becomes something worth coming home to. | Aspiration |
 | 2 | How we plan | **We Begin With the People Who Will Live There** + two paragraphs; principles *Peace* (A gate that closes gently behind you), *Room to grow* (Homes for every season of life), *Belonging* (Neighbours who become friends) | The philosophy: the building follows the life |
-| 3 | Portfolio | *The portfolio* / **Our First Address** (becomes **Our Developments** once two are published) / Where everything we believe about home becomes something you can walk through and live in. One featured Serenova card: status, name, description, residences, type, status, *Explore Serenova* | Discovery |
-| 4 | Closing | **The Life You’re Building Deserves a Place of Its Own** / Register your interest and be among the first to hear as our developments take shape. / *Register your interest* (→ footer form) · *Discover Serenova* · tagline | Action |
+| 3 | Portfolio | *The portfolio* / **Our First Address** (becomes **Our Projects** once two are published) / Where everything we believe about home becomes something you can walk through and live in. One featured Serenova card: status, name, description, residences, type, status, *Explore Serenova* | Discovery |
+| 4 | Closing | **The Life You’re Building Deserves a Place of Its Own** / Get in touch and be among the first to hear as our projects take shape. / *Get in Touch* (→ enquiry dialog) · *Discover Serenova* · tagline | Action |
 
 ## Serenova page (`/projects/serenova/`)
 
 | # | Section | Headline | Purpose / feeling |
 | --- | --- | --- | --- |
-| 1 | Hero | *The first address by Products Palace* / **Serenova** / *Come home to a fuller life.* / Planned for quieter evenings, meaningful connections and everything you are working towards. CTAs *Register your interest*, *Discover Serenova*. Fact bar: 2 · 3 · 4 Bedroom maisonettes · Boys’ quarters With every home · Padel court And a play area · Planned Development status | "I want to come home like that." |
+| 1 | Hero | *The first address by Products Palace* / **Serenova** / *Come home to a fuller life.* / Planned for quieter evenings, meaningful connections and everything you are working towards. CTAs *Get in Touch* (dialog, Serenova selected), *Discover Serenova*. Fact bar: 2 · 3 · 4 Bedroom maisonettes · Boys’ quarters With every home · Padel court And a play area · Planned Project status | "I want to come home like that." |
 | 2 | Welcome | *Welcome to Serenova* / **A Home That Gives Something Back** | Connection: the first physical expression of the brand's philosophy, written as a scene the visitor pictures ("Picture leaving the demands of the day behind…"), never as though residents already live there |
-| 3 | Development summary | *At a glance* / **Development Summary**: Development · Project type (managed residential community) · Residences · With every home (individual boys’ quarters) · Planned amenities · Status (Planned, our pilot development) | Facts, kept apart from the storytelling. No location, price, units, sizes or dates |
+| 3 | Project summary | *At a glance* / **Project Summary**: Project · Project type (managed residential community) · Residences · With every home (individual boys’ quarters) · Planned amenities · Status (Planned, our pilot development) | Facts, kept apart from the storytelling. No location, price, units, sizes or dates |
 | 4 | Residences | *The residences* / **Room for Every Chapter of Life**; tabs: *A place to begin together.* (two bedrooms, for a first home together) · *Space for life to grow.* (three, a growing family) · *Together, across generations.* (four, generations together). Note: floor plans and sizes will be shared once confirmed | Imagination: the visitor finds their season of life |
 | 5 | Architecture and design | *Architecture and design* / **Designed Around the Rhythm of Life**: Together, and apart (a maisonette gives living and sleeping their own floors) · A room for what you are building · Help close by, privacy kept · Room for the whole family. Note: materials, finishes and plans to follow | Understanding. Each principle is written feature → benefit → outcome → everyday life, from confirmed features only. No materials, ratings or technologies are claimed |
 | 6 | Life at Serenova | *Life at Serenova* / **More Reasons to Come Home**: A game that becomes a friendship (padel) · Let childhood unfold (play area; no safety guarantee) · Peace of mind begins at home (managed community; an intention, not a guarantee) · An easier end to a long day (parking) · Support, with space for privacy (boys’ quarters; the help has a space of their own) | Belonging. Each amenity marked *Planned* |
 | 7 | Gallery | *Gallery* / **Picture Serenova**, 14 renders, lightbox | Picture it |
-| 8 | Closing | **Picture the Evenings Ahead** / Register your interest and we’ll share Serenova’s details as they are confirmed: the location, the homes in full and the timeline. *Register your interest* · *All developments* | Action |
+| 8 | Closing | **Picture the Evenings Ahead** / Get in touch and we’ll share Serenova’s details as they are confirmed: the location, the homes in full and the timeline. *Get in Touch* (dialog, Serenova selected) · *All projects* | Action |
 
 Sections not shown because their data does not exist yet: location / neighbourhood, brochure
-button, floor plans, residence specifications, previous / next and other developments (they
-appear automatically once a second development is published).
+button, floor plans, residence specifications, previous / next and other projects (they
+appear automatically once a second project is published).
 
 **Not adopted from the reference:** prices, unit counts, "limited units", distances, a map, an
 agent's phone number and the auto-opening enquiry modal (brand voice: invite, don't push).
@@ -105,4 +105,4 @@ Nothing in this table appears in the interface. Add each to `serenova.ts` once c
 | Brochure (PDF) | `brochure` | PENDING; the button renders once set |
 | Whether the interiors show a specific residence type | `imageIsOfResidence` | Not stated; captioned as illustrative |
 | Production domain (canonical and `og:url`) | `projects/index.html`, `src/partials/project-head.html` | PLACEHOLDER |
-| Register-interest backend | `SiteFooter.tsx` | No submission endpoint yet (unchanged) |
+| Enquiry backend | `src/lib/enquiry.ts` (`VITE_ENQUIRY_ENDPOINT`) | No submission endpoint yet |

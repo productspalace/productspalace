@@ -6,7 +6,7 @@ import { ImageCaption } from '../ui/ImageLabel'
 import { SectionHeading } from '../ui/SectionHeading'
 
 /**
- * Development summary (reference: "Project summary", a grey band with a white card of
+ * Project summary (reference: "Project summary", a grey band with a white card of
  * label / value rows). Confirmed facts only: anything not in `summaryCard.facts` is
  * simply absent. Paired with an aerial render from 1024 px.
  */

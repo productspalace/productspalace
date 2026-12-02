@@ -49,9 +49,13 @@
         align-items: center;
         padding-bottom: 2vh;
       }
-      /* Mask window: the logo rises into it from below an invisible threshold. */
+      /*
+        Mask window: the logo rises into it from below an invisible threshold.
+        Restrained size (visible lock-up 128 x 30 px on phones, 160 x 37 px from 768 px);
+        the window, hairline and tagline spacing scale with it.
+      */
       .app-loader__logo {
-        width: min(62vw, 16.25rem);
+        width: 8rem;
         clip-path: inset(0);
       }
       .app-loader__logo img {
@@ -62,19 +66,28 @@
       }
       .app-loader__line {
         display: block;
-        width: 2.75rem;
+        width: 2rem;
         height: 1px;
-        margin-top: 1.75rem;
+        margin-top: 1.25rem;
         background: #d4a23a;
         animation: app-loader-draw 0.7s cubic-bezier(0.645, 0.045, 0.355, 1) 0.3s both;
       }
       .app-loader__tagline {
-        margin: 1rem 0 0;
+        margin: 0.875rem 0 0;
         color: #6f6a63;
-        font: italic 300 clamp(1rem, 0.92rem + 0.35vw, 1.1875rem) / 1.4 Newsreader, "Iowan Old Style",
+        font: italic 300 clamp(0.9375rem, 0.9rem + 0.2vw, 1.0625rem) / 1.4 Newsreader, "Iowan Old Style",
           "Palatino Linotype", Georgia, serif;
         letter-spacing: 0.01em;
         animation: app-loader-settle 0.65s cubic-bezier(0.2, 0.7, 0.2, 1) 0.45s both;
+      }
+      @media (min-width: 48rem) {
+        .app-loader__logo {
+          width: 10rem;
+        }
+        .app-loader__line {
+          width: 2.25rem;
+          margin-top: 1.5rem;
+        }
       }
       @keyframes app-loader-rise {
         from {

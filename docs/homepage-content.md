@@ -31,8 +31,8 @@ renders is defined by its content object.
 | `<title>` | Products Palace \| Luxury, for a purpose. |
 | Meta description | Homes planned for peace, privacy and unhurried time with the people you love. Two, three and four-bedroom maisonettes behind one gate. Luxury, for a purpose. |
 | Open Graph | Title as above; description "A home for the life you're working towards. Two, three and four-bedroom maisonettes behind one gate." |
-| Navigation | About (→ `/about/`) · Developments (→ `/projects/`, Dec 2026) · Who we build for · Our promise. *The homes* (→ `#first-address`) was replaced by *Developments*; the section is still reached from the hero, the seasons slider and the footer. Since the About page was added, *Our story* in the header was replaced by *About*; the homepage's own story section is still at `#about`. Links are built in `src/content/site.ts` |
-| Header CTA | Register interest → `#contact` |
+| Navigation | About (→ `/about/`) · Projects (→ `/projects/`; *Developments* until Dec 2026) · Who we build for · Our promise. *The homes* (→ `#first-address`) was replaced by *Projects*; the section is still reached from the hero, the seasons slider and the footer. Since the About page was added, *Our story* in the header was replaced by *About*; the homepage's own story section is still at `#about`. Links are built in `src/content/site.ts` |
+| Header CTA | Get in Touch → enquiry dialog (also at the foot of the mobile menu) |
 | Loader | Official logo and the tagline *Luxury, for a purpose.*, `aria-label` "Loading Products Palace" |
 
 ## 1. Hero: recognition
@@ -43,7 +43,7 @@ renders is defined by its content object.
 - **Headline (H1):** A home for the life you’re working towards.
 - **Supporting copy (from 768 px):** Homes planned for peace at the end of the day, privacy to
   grow, and unhurried time with the people you love.
-- **CTAs:** Register your interest → `#contact` · Who we build for → `#people` (from 768 px)
+- **CTAs:** Get in Touch → enquiry dialog · Who we build for → `#people` (from 768 px)
 - **Highlights bar (desktop):** *Planned for our first address* · 2 · 3 · 4: Bedroom
   maisonettes · Boys’ quarters: With every home · Padel court: And a play area · One gate: A
   managed community
@@ -76,7 +76,7 @@ renders is defined by its content object.
 - **Title:** Every Home Begins **With a Person.**
 - **Header link:** Find your place → `#first-address`
 - **Panel label:** Picture it · **Footer:** Designed around real lives · 01 / 04 counter
-- **Slide CTA:** Register your interest → `#contact`
+- **Slide CTA:** Get in Touch → enquiry dialog
 - **Details labels:** The home · What it makes possible
 
 | Household | Moment | Title | Story | The home | What it makes possible |
@@ -151,11 +151,11 @@ The "Price from" and "Property type" fields were removed; no prices exist.
   **Serenova**, the featured development, in the reference's featured-project stage, and replaces
   the three placeholder planned-feature cards. Full copy, intent and pending items:
   `docs/serenova-content.md`.
-- **Kicker:** Our developments · **Title:** Places to Live. **Room to Become.**
+- **Kicker:** Our projects · **Title:** Places to Live. **Room to Become.**
 - **Intro:** Every Products Palace development begins with a simple belief: home should give you
   more of the life you’ve worked so hard to build.
-- **Link:** Explore our developments → `/projects/`
-- **Stage:** chip *Our first address* · *Featured development* · *Planned* · **Serenova** · project
+- **Link:** Explore all projects → `/projects/`
+- **Stage:** chip *Our first address* · *Featured project* · *Planned* · **Serenova** · project
   description · Residences / Status · CTA *Explore Serenova* → `/projects/serenova/` ·
   visualisation note. Three preview renders below (Coming home · Inside · From above).
 
@@ -166,11 +166,11 @@ Shared by every page; content in `src/content/footer.ts`, layout reference in
 
 - **Follow panel:** Follow us + social icons once profile URLs are confirmed. Until then:
   Our first address, button "Discover Serenova" (→ `/projects/serenova/`).
-- **Register panel (`#contact`):** Let’s talk about home. Field "Your email address", button
-  "Register interest", note "Be among the first to hear as the details of our first address are
-  shared. Only what matters, and only when there is something worth saying.", confirmation
-  "Thank you. We’ll be in touch as the details are shared."
-- **Columns:** logo + *Luxury, for a purpose.* · Useful links (Home, About us, Our developments, Serenova, Our promise) ·
+- **Talk panel (`#contact`):** Let’s talk about home. Button "Get in Touch" (opens the enquiry
+  dialog; the email-only form it replaced showed a confirmation without sending anything), note
+  "Be among the first to hear as the details of our first address are shared. Only what matters,
+  and only when there is something worth saying."
+- **Columns:** logo + *Luxury, for a purpose.* · Useful links (Home, About us, Our projects, Serenova, Our promise) ·
   Office (Lagos, Nigeria; email and phone once confirmed) · Your next chapter: "You’ve worked hard
   for this life. Picture a home that gives you room to live it." button "Who we build for"
 - **Copyright:** Copyright © Products Palace 2026
@@ -181,7 +181,7 @@ Shared by every page; content in `src/content/footer.ts`, layout reference in
 
 | Item | Where | Status |
 | --- | --- | --- |
-| Register-interest form has no backend; it only shows a confirmation locally | `SiteFooter.tsx` (`RegisterPanel`) | Needs a submission endpoint (CRM, email service) before launch |
+| The enquiry dialog has no backend yet; it says the message was not sent | `src/lib/enquiry.ts` (`VITE_ENQUIRY_ENDPOINT`) | Needs a submission endpoint before launch (contract: docs/enquiry-and-logo-refinement.md) |
 | Office address (only "Lagos, Nigeria" is shown) | `contact.addresses` | PLACEHOLDER |
 | Phone number | `contact.phone` (`null`, not shown) | PENDING |
 | Email address (proposed `hello@productspalace.com`) | `contact.email` (`null`, not shown) | Confirm the mailbox exists |
