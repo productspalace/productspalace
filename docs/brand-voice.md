@@ -167,7 +167,9 @@ best · No. 1.
 - **Homepage:** what life in a Products Palace home could feel like (scenes, the moment, the homes).
 - **Projects page:** that every development begins with the people who will live there; the
   portfolio. **Development page:** a digital introduction to a future home (scenes first, facts
-  kept separate and confirmed-only). Copy and pending items: `docs/serenova-content.md`.
+  kept separate and confirmed-only). Each development is the subject of its own story: never
+  frame it by its place in the portfolio (*first address*, *pilot*, *inaugural*, *where our story
+  begins*), and never invent previous projects or years of experience to replace that framing. Copy and pending items: `docs/serenova-content.md`.
 - **About page:** why Products Palace wants to make that life possible (the question, the belief,
   the people, the commitments, the first proof). It deepens the homepage and never repeats its
   copy word for word.

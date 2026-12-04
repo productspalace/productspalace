@@ -28,9 +28,9 @@ export const hero = {
   text: 'Homes planned for peace at the end of the day, privacy to grow, and unhurried time with the people you love.',
   cta: getInTouch,
   secondary: { label: 'Who we build for', href: to(anchors.people) },
-  /** Facts about the pilot development, all from the brand story. Desktop bar at the foot of the hero. */
+  /** Facts about the featured project (Serenova), all from the brand story. Desktop bar at the foot of the hero. */
   highlights: {
-    caption: ['Planned for', 'our first address'] as const,
+    caption: ['Planned for', featuredProject.name] as const,
     items: [
       { value: '2 · 3 · 4', label: 'Bedroom maisonettes' },
       { value: 'Boys’ quarters', label: 'With every home' },
@@ -198,7 +198,7 @@ export const firstAddress = {
   intro: 'Every Products Palace development begins with a simple belief: home should give you more of the life you’ve worked so hard to build.',
   link: { label: 'Explore all projects', href: routes.projects } satisfies Link,
   project: featuredProject,
-  imageLabel: 'Our first address',
+  imageLabel: featuredProject.name,
   panelLabel: 'Featured project',
   detailLabels: { residences: 'Residences', status: 'Status' },
   cta: { label: `Explore ${featuredProject.name}`, href: projectRoute(featuredProject.slug) } satisfies Link,

@@ -98,7 +98,7 @@ export type Project = {
   description: string
   /** The homes in one line, e.g. "Two, three and four-bedroom maisonettes". */
   residenceSummary?: string
-  /** Hero kicker, e.g. "The first address by Products Palace". */
+  /** Hero kicker, e.g. "A residential experience by Products Palace". */
   kicker: string
   /** Hero line under the name. */
   headline: string
@@ -174,6 +174,8 @@ export type Project = {
   galleryCopy?: { kicker: string; title: string; note?: string }
 
   closing?: {
+    /** Short label above the title, e.g. "Make room for what matters". */
+    kicker?: string
     title: string
     text: string
     image: ImageAsset

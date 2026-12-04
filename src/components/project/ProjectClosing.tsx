@@ -23,6 +23,11 @@ export function ProjectClosing({ project }: { project: Project }) {
         </figure>
 
         <div>
+          {closing.kicker && (
+            <p data-reveal="up" style={revealDelay(350)} className="kicker kicker-rule mb-5 md:mb-6">
+              {closing.kicker}
+            </p>
+          )}
           <h2 id="project-closing-title" data-reveal="up" style={revealDelay(400)} className="type-h2 max-w-[13em]">
             {closing.title}
           </h2>
