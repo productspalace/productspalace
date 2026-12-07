@@ -222,7 +222,7 @@ export const serenova: Project = {
     image: img.living,
   },
 
-  // PENDING: brochure. Leave undefined until a PDF exists; no button renders without it.
+  // PENDING: approved brochure PDF. The request endpoint reads its URL from server environment only.
   brochure: undefined,
 
   enquiry: {

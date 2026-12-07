@@ -109,6 +109,12 @@ when cropped wider on tablets. Replace them by editing `aboutPeopleImages` in `s
 
 ## Serenova
 
+**Brochure PDF: MISSING.** No approved Serenova brochure was found in the repository, and no PDF
+is added to the asset manifest. Do not point the email at a project image or an unapproved file.
+Upload the approved PDF to its final HTTPS host, then configure `SERENOVA_BROCHURE_URL` as
+described in [`docs/brochure-email-setup.md`](docs/brochure-email-setup.md). The request endpoint
+will not send until this value is valid.
+
 Supplied by Products Palace (Dec 2026) in `public/assets/serenova/` (the folder name is lower-case
 on disk; URLs must match it). **Every file is an architectural render or interior design
 visualisation, not a photograph**: wherever one is shown, the page labels it ("Design
