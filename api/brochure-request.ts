@@ -1,3 +1,4 @@
+import type { IncomingMessage, ServerResponse } from 'node:http'
 import { renderSerenovaBrochureEmail } from '../src/emails/SerenovaBrochureEmail'
 import { normalizeEmail, normalizeFullName, validateBrochureValues } from '../src/lib/brochure'
 
@@ -6,6 +7,10 @@ const MAX_BODY_BYTES = 4096
 const RATE_WINDOW_MS = 15 * 60 * 1000
 const RATE_LIMIT = 5
 const SEND_TIMEOUT_MS = 10_000
+
+// Vercel's Node.js function adapter must not parse the request before this
+// handler applies its smaller, explicit raw-body limit.
+export const config = { api: { bodyParser: false } }
 
 type RateBucket = { count: number; resetAt: number }
 const rateBuckets = new Map<string, RateBucket>()
@@ -54,14 +59,14 @@ function originAllowed(origin: string | null) {
   if (parsed.origin !== origin) return false
 
   const allowed = new Set(['https://www.productspalace.com', 'https://productspalace.com'])
-  if (env.VERCEL_ENV !== 'production') {
+  if (process.env.VERCEL_ENV !== 'production') {
     allowed.add('http://localhost:3000')
     allowed.add('http://localhost:4173')
     allowed.add('http://localhost:5173')
     allowed.add('http://127.0.0.1:3000')
     allowed.add('http://127.0.0.1:5173')
   }
-  for (const candidate of env.BROCHURE_ALLOWED_ORIGINS?.split(',') ?? []) {
+  for (const candidate of process.env.BROCHURE_ALLOWED_ORIGINS?.split(',') ?? []) {
     const value = candidate.trim().replace(/\/$/, '')
     if (value) allowed.add(value)
   }
@@ -156,10 +161,10 @@ async function processBrochureRequest(request: Request) {
   const errors = validateBrochureValues({ fullName, email })
   if (Object.keys(errors).length > 0) return json(422, { ok: false, error: 'invalid_input' })
 
-  const apiKey = env.RESEND_API_KEY?.trim()
-  const sender = validSender(env.BROCHURE_FROM_EMAIL)
-  const brochureUrl = validConfiguredBrochureUrl(env.SERENOVA_BROCHURE_URL)
-  const replyToConfig = env.BROCHURE_REPLY_TO?.trim()
+  const apiKey = process.env.RESEND_API_KEY?.trim()
+  const sender = validSender(process.env.BROCHURE_FROM_EMAIL)
+  const brochureUrl = validConfiguredBrochureUrl(process.env.SERENOVA_BROCHURE_URL)
+  const replyToConfig = process.env.BROCHURE_REPLY_TO?.trim()
   const replyTo = validReplyTo(replyToConfig)
 
   if (!apiKey || !sender || !brochureUrl || (replyToConfig && !replyTo)) {
@@ -217,6 +222,71 @@ async function processBrochureRequest(request: Request) {
   }
 }
 
-export default {
-  fetch: handleBrochureRequest,
+async function readNodeRequestBody(request: IncomingMessage) {
+  const chunks: Buffer[] = []
+  let receivedBytes = 0
+  const captureLimit = MAX_BODY_BYTES + 1
+
+  for await (const chunk of request) {
+    const bytes = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)
+    const bytesToCapture = Math.max(0, Math.min(bytes.byteLength, captureLimit - receivedBytes))
+    if (bytesToCapture > 0) chunks.push(bytes.subarray(0, bytesToCapture))
+    receivedBytes += bytes.byteLength
+  }
+
+  // One byte beyond the configured limit is enough for the Web handler to
+  // reject the body, while keeping memory use bounded for chunked requests.
+  return Buffer.concat(chunks)
+}
+
+function requestHeaders(request: IncomingMessage) {
+  const headers = new Headers()
+  for (const [name, value] of Object.entries(request.headers)) {
+    if (value === undefined) continue
+    headers.set(name, Array.isArray(value) ? value.join(', ') : value)
+  }
+  return headers
+}
+
+async function sendNodeResponse(response: Response, outgoing: ServerResponse) {
+  outgoing.statusCode = response.status
+  response.headers.forEach((value, name) => outgoing.setHeader(name, value))
+  outgoing.end(Buffer.from(await response.arrayBuffer()))
+}
+
+function sendSafeJson(outgoing: ServerResponse, status: number, body: Record<string, unknown>) {
+  outgoing.statusCode = status
+  outgoing.setHeader('Content-Type', 'application/json; charset=utf-8')
+  outgoing.setHeader('Cache-Control', 'no-store')
+  outgoing.end(JSON.stringify(body))
+}
+
+/** Vercel Node.js serverless function entry point. */
+export default async function brochureRequestHandler(request: IncomingMessage, outgoing: ServerResponse) {
+  const method = request.method ?? 'GET'
+  const declaredLength = Number(request.headers['content-length'] ?? 0)
+  let body: Buffer
+  try {
+    body = method !== 'POST' || declaredLength > MAX_BODY_BYTES
+      ? Buffer.alloc(0)
+      : await readNodeRequestBody(request)
+  } catch {
+    sendSafeJson(outgoing, 400, { ok: false, error: 'invalid_request' })
+    return
+  }
+
+  let webRequest: Request
+  try {
+    const init: RequestInit = { method, headers: requestHeaders(request) }
+    if (method !== 'GET' && method !== 'HEAD' && body.byteLength > 0) {
+      init.body = new Uint8Array(body)
+    }
+    webRequest = new Request(new URL(request.url ?? '/', 'http://localhost'), init)
+  } catch {
+    sendSafeJson(outgoing, 400, { ok: false, error: 'invalid_request' })
+    return
+  }
+
+  const response = await handleBrochureRequest(webRequest)
+  await sendNodeResponse(response, outgoing)
 }

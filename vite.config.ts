@@ -125,7 +125,7 @@ function trailingSlash(): Plugin {
   }
 }
 
-/** Run the existing Vercel Web Handler behind Vite during local development. */
+/** Run the shared brochure handler behind Vite during local development. */
 function brochureApi(): Plugin {
   const route = '/api/brochure-request'
   let handleBrochureRequest: ((request: Request) => Promise<Response>) | undefined

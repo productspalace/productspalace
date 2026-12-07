@@ -1,9 +1,11 @@
 # Serenova brochure email setup
 
 The production host configured in this repository is Vercel. `vercel.json` builds the Vite site
-into `dist/` and configures the root `api/` directory as Vercel Functions. The existing
-`api/brochure-request.ts` uses Vercel's Node Web Handler shape and delegates to
-`handleBrochureRequest`; no second email handler is needed. See [Vercel's Vite guide](https://vercel.com/docs/frameworks/frontend/vite)
+into `dist/` and configures the root `api/` directory as Vercel Functions. The default export in
+`api/brochure-request.ts` uses the Node.js request/response function signature. It disables
+automatic body parsing so it can enforce the 4 KB limit on raw bodies, then adapts the request to
+the shared `handleBrochureRequest` Web API handler. Vercel supports both this Node.js request/response
+shape and Web Handler exports. See [Vercel's Vite guide](https://vercel.com/docs/frameworks/frontend/vite)
 and [Node.js Functions guide](https://vercel.com/docs/functions/runtimes/node-js).
 
 For local development, `npm run dev` installs a Vite middleware for the exact
@@ -202,7 +204,7 @@ if Products Palace selects one; the current implementation does not claim that l
 | A staging request is blocked | Add the exact approved staging origin to `BROCHURE_ALLOWED_ORIGINS` and redeploy. Never use `*`. |
 
 Rate limiting is deliberately basic and held in each warm function instance; it can reset when an
-instance restarts and is not a shared counter across instances. The hidden honeypot, origin check,
-small request limit, provider idempotency key and per-instance limit add baseline abuse protection.
-If traffic warrants a shared limit, connect a managed rate-limit store rather than treating this
-in-memory counter as global.
+instance restarts and is not a shared counter across Vercel instances. Concurrent instances can
+therefore each allow up to the local limit. The hidden honeypot, origin check, small request limit,
+provider idempotency key and per-instance limit add baseline abuse protection, but do not provide a
+globally enforced limit. If traffic warrants a shared limit, connect a managed rate-limit store.
