@@ -4,7 +4,10 @@ import { after, test } from 'node:test'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createServer } from 'vite'
-import { handleBrochureRequest } from '../api/brochure-request.ts'
+
+const apiModuleLoader = await createServer({ configFile: 'vite.config.ts', appType: 'custom', logLevel: 'error', server: { middlewareMode: true } })
+const { handleBrochureRequest, default: vercelBrochureFunction } = await apiModuleLoader.ssrLoadModule('/api/brochure-request.ts')
+await apiModuleLoader.close()
 
 const envNames = ['VERCEL_ENV', 'RESEND_API_KEY', 'BROCHURE_FROM_EMAIL', 'BROCHURE_REPLY_TO', 'SERENOVA_BROCHURE_URL', 'BROCHURE_ALLOWED_ORIGINS']
 const originalEnv = Object.fromEntries(envNames.map((name) => [name, process.env[name]]))
@@ -40,9 +43,10 @@ function request({ fullName = '  Amara   O’Neill  ', email = '  AMARA@example.
   })
 }
 
-test('sends the configured, personalised email through Resend and returns a generic acceptance', async () => {
+test('Vercel fetch handler sends the configured, personalised email and returns a generic acceptance', async () => {
   providerCalls.length = 0
-  const response = await handleBrochureRequest(request({ extra: { brochureUrl: 'https://attacker.invalid/unrelated.pdf' } }))
+  assert.equal(typeof vercelBrochureFunction.fetch, 'function')
+  const response = await vercelBrochureFunction.fetch(request({ extra: { brochureUrl: 'https://attacker.invalid/unrelated.pdf' } }))
   assert.equal(response.status, 200)
   assert.deepEqual(await response.json(), { ok: true })
   assert.equal(providerCalls.length, 1)
@@ -60,6 +64,37 @@ test('sends the configured, personalised email through Resend and returns a gene
   assert.match(payload.html, /logo-lockup\.png/)
   assert.match(payload.text, /Download Serenova Brochure:/)
   assert.match(options.headers['Idempotency-Key'], /^serenova-brochure\//)
+})
+
+test('includes the configured live Serenova brochure URL in the email', async () => {
+  const previousUrl = process.env.SERENOVA_BROCHURE_URL
+  process.env.SERENOVA_BROCHURE_URL = 'https://www.productspalace.com/assets/Serenova/serenova-brochure.pdf'
+  providerCalls.length = 0
+  try {
+    const response = await vercelBrochureFunction.fetch(request({ ip: '198.51.100.22' }))
+    assert.equal(response.status, 200)
+    const payload = JSON.parse(providerCalls[0].options.body)
+    assert.match(payload.html, /https:\/\/www\.productspalace\.com\/assets\/Serenova\/serenova-brochure\.pdf/)
+    assert.match(payload.text, /https:\/\/www\.productspalace\.com\/assets\/Serenova\/serenova-brochure\.pdf/)
+  } finally {
+    if (previousUrl === undefined) delete process.env.SERENOVA_BROCHURE_URL
+    else process.env.SERENOVA_BROCHURE_URL = previousUrl
+  }
+})
+
+test('sends successfully when the optional reply-to setting is absent', async () => {
+  const previousReplyTo = process.env.BROCHURE_REPLY_TO
+  delete process.env.BROCHURE_REPLY_TO
+  providerCalls.length = 0
+  try {
+    const response = await vercelBrochureFunction.fetch(request({ ip: '198.51.100.23' }))
+    assert.equal(response.status, 200)
+    const payload = JSON.parse(providerCalls[0].options.body)
+    assert.equal('reply_to' in payload, false)
+  } finally {
+    if (previousReplyTo === undefined) delete process.env.BROCHURE_REPLY_TO
+    else process.env.BROCHURE_REPLY_TO = previousReplyTo
+  }
 })
 
 test('rejects an invalid full name server-side without calling Resend', async () => {

@@ -1,5 +1,6 @@
-import { renderSerenovaBrochureEmail } from '../src/emails/SerenovaBrochureEmail.ts'
-import { normalizeEmail, normalizeFullName, validateBrochureValues } from '../src/lib/brochure.ts'
+import { env } from 'node:process'
+import { renderSerenovaBrochureEmail } from '../src/emails/SerenovaBrochureEmail.js'
+import { normalizeEmail, normalizeFullName, validateBrochureValues } from '../src/lib/brochure.js'
 
 const RESEND_EMAILS_URL = 'https://api.resend.com/emails'
 const MAX_BODY_BYTES = 4096
@@ -54,14 +55,14 @@ function originAllowed(origin: string | null) {
   if (parsed.origin !== origin) return false
 
   const allowed = new Set(['https://www.productspalace.com', 'https://productspalace.com'])
-  if (process.env.VERCEL_ENV !== 'production') {
+  if (env.VERCEL_ENV !== 'production') {
     allowed.add('http://localhost:3000')
     allowed.add('http://localhost:4173')
     allowed.add('http://localhost:5173')
     allowed.add('http://127.0.0.1:3000')
     allowed.add('http://127.0.0.1:5173')
   }
-  for (const candidate of process.env.BROCHURE_ALLOWED_ORIGINS?.split(',') ?? []) {
+  for (const candidate of env.BROCHURE_ALLOWED_ORIGINS?.split(',') ?? []) {
     const value = candidate.trim().replace(/\/$/, '')
     if (value) allowed.add(value)
   }
@@ -86,6 +87,15 @@ function consumeRateLimit(key: string, now = Date.now()) {
 }
 
 export async function handleBrochureRequest(request: Request) {
+  try {
+    return await processBrochureRequest(request)
+  } catch {
+    console.error('Brochure request failed unexpectedly.')
+    return json(500, { ok: false, error: 'internal_error' })
+  }
+}
+
+async function processBrochureRequest(request: Request) {
   if (request.method !== 'POST') return json(405, { ok: false, error: 'method_not_allowed' }, { Allow: 'POST' })
   if (!originAllowed(request.headers.get('origin'))) return json(403, { ok: false, error: 'forbidden' })
   if (!request.headers.get('content-type')?.toLowerCase().includes('application/json')) {
@@ -95,7 +105,8 @@ export async function handleBrochureRequest(request: Request) {
   const declaredLength = Number(request.headers.get('content-length') ?? 0)
   if (declaredLength > MAX_BODY_BYTES) return json(413, { ok: false, error: 'request_too_large' })
 
-  const forwardedFor = request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim()
+  const forwardedAddresses = request.headers.get('x-forwarded-for')?.split(',')
+  const forwardedFor = forwardedAddresses?.[forwardedAddresses.length - 1]?.trim()
   const ip = request.headers.get('x-real-ip')?.trim() || forwardedFor || 'unknown'
   const rate = consumeRateLimit(ip)
   if (!rate.allowed) {
@@ -146,13 +157,20 @@ export async function handleBrochureRequest(request: Request) {
   const errors = validateBrochureValues({ fullName, email })
   if (Object.keys(errors).length > 0) return json(422, { ok: false, error: 'invalid_input' })
 
-  const apiKey = process.env.RESEND_API_KEY?.trim()
-  const sender = validSender(process.env.BROCHURE_FROM_EMAIL)
-  const brochureUrl = validConfiguredBrochureUrl(process.env.SERENOVA_BROCHURE_URL)
-  const replyToConfig = process.env.BROCHURE_REPLY_TO?.trim()
+  const apiKey = env.RESEND_API_KEY?.trim()
+  const sender = validSender(env.BROCHURE_FROM_EMAIL)
+  const brochureUrl = validConfiguredBrochureUrl(env.SERENOVA_BROCHURE_URL)
+  const replyToConfig = env.BROCHURE_REPLY_TO?.trim()
   const replyTo = validReplyTo(replyToConfig)
 
   if (!apiKey || !sender || !brochureUrl || (replyToConfig && !replyTo)) {
+    const invalidSettings = [
+      !apiKey && 'RESEND_API_KEY',
+      !sender && 'BROCHURE_FROM_EMAIL',
+      !brochureUrl && 'SERENOVA_BROCHURE_URL',
+      replyToConfig && !replyTo && 'BROCHURE_REPLY_TO',
+    ].filter((name): name is string => Boolean(name))
+    console.error('Brochure request email configuration is incomplete or invalid.', { settings: invalidSettings })
     return json(503, { ok: false, error: 'not_configured' })
   }
 
