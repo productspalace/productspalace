@@ -5,10 +5,6 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createServer } from 'vite'
 
-const apiModuleLoader = await createServer({ configFile: 'vite.config.ts', appType: 'custom', logLevel: 'error', server: { middlewareMode: true } })
-const { handleBrochureRequest, default: vercelBrochureFunction } = await apiModuleLoader.ssrLoadModule('/api/brochure-request.ts')
-await apiModuleLoader.close()
-
 const envNames = ['VERCEL_ENV', 'RESEND_API_KEY', 'BROCHURE_FROM_EMAIL', 'BROCHURE_REPLY_TO', 'SERENOVA_BROCHURE_URL', 'BROCHURE_ALLOWED_ORIGINS']
 const originalEnv = Object.fromEntries(envNames.map((name) => [name, process.env[name]]))
 const originalFetch = globalThis.fetch
@@ -27,7 +23,16 @@ globalThis.fetch = async (url, options) => {
   return new Response(JSON.stringify({ id: 'email_test_only' }), { status: 200, headers: { 'Content-Type': 'application/json' } })
 }
 
-after(() => {
+const moduleLoader = await createServer({
+  configFile: 'vite.config.ts',
+  appType: 'custom',
+  logLevel: 'error',
+  server: { middlewareMode: true, ws: false },
+})
+const { handleBrochureRequest } = await moduleLoader.ssrLoadModule('/api/brochure-request.ts')
+
+after(async () => {
+  await moduleLoader.close()
   globalThis.fetch = originalFetch
   for (const [name, value] of Object.entries(originalEnv)) {
     if (value === undefined) delete process.env[name]

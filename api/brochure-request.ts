@@ -1,6 +1,5 @@
-import { env } from 'node:process'
-import { renderSerenovaBrochureEmail } from '../src/emails/SerenovaBrochureEmail.js'
-import { normalizeEmail, normalizeFullName, validateBrochureValues } from '../src/lib/brochure.js'
+import { renderSerenovaBrochureEmail } from '../src/emails/SerenovaBrochureEmail'
+import { normalizeEmail, normalizeFullName, validateBrochureValues } from '../src/lib/brochure'
 
 const RESEND_EMAILS_URL = 'https://api.resend.com/emails'
 const MAX_BODY_BYTES = 4096
