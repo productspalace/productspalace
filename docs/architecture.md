@@ -27,8 +27,11 @@ No router library: the site is a **multi-page build**, like the reference site.
     `/projects/<slug>`) in `vite` and `vite preview`, so the dev server's fallback never serves the
     homepage for them.
 - **Hosting:** serve `dist/` as static files. The host must serve `about/index.html` for `/about/`
-  (likewise `projects/index.html`, `projects/<slug>/index.html`) and should redirect `/about` to `/about/` (the default on Netlify, Vercel, Cloudflare Pages,
-  GitHub Pages and nginx with `try_files $uri $uri/ =404`). No SPA rewrite is needed.
+  (likewise `projects/index.html`, `projects/<slug>/index.html`) and should redirect `/about` to
+  `/about/`. No SPA rewrite is needed. The Serenova brochure request adds a server function at
+  `api/brochure-request.ts`, so the deployment for that feature must also run Vercel Functions;
+  `vercel.json` selects Vite and `dist/` as the static output. A static-only host will not run the
+  endpoint and needs its own function adapter.
 
 ### Adding a page
 
@@ -107,6 +110,27 @@ to a form. Details, reference audit and the backend contract: docs/enquiry-and-l
   only when `VITE_ENQUIRY_ENDPOINT` answers 2xx. With no endpoint set it says the message was
   not sent.
 
+## Serenova brochure request
+
+- `SerenovaBrochureRequest` is mounted in the Serenova `ProjectHero` in place of the *Discover
+  Serenova* hero link. It keeps the existing link-arrow styling and opens a native modal dialog.
+- The dialog follows the native-dialog, Lenis scroll-lock and GSAP motion patterns used by
+  `GetInTouchModal`. Native dialog behaviour provides the focus trap; Escape and backdrop clicks
+  close it, and focus returns to its trigger. Motion respects reduced-motion preferences.
+- `src/lib/brochure.ts` normalises and validates the name and email in the browser and is also used
+  by the server for the same checks. Submission posts to `/api/brochure-request` and cannot include
+  a brochure URL or sender supplied by the visitor.
+- `api/brochure-request.ts` checks the request origin and size, honeypot, server-side fields and
+  per-instance rate limit. It reads the brochure and approved sender from server-only environment
+  variables, then calls Resend's email API with a request idempotency key. Provider internals and
+  personal information are not logged. An accepted send request is not a delivery receipt.
+- `src/emails/SerenovaBrochureEmail.ts` renders separate HTML and plain-text versions using the
+  official logo and an email-safe table layout.
+- No approved Serenova PDF exists in `public/` or the asset manifest. With no valid
+  `SERENOVA_BROCHURE_URL`, the function returns a configuration error without sending. Brochure
+  requests are not stored in a database and do not subscribe visitors to marketing. See
+  [`brochure-email-setup.md`](brochure-email-setup.md) for provider and deployment setup.
+
 ## Loading and motion
 
 - One loader for every page, "Coming home" (`src/partials/loader.html`, critical CSS in
@@ -152,7 +176,7 @@ src/
     home/                        homepage sections
     about/                       About sections
     projects/                    Projects page sections + ProjectCard
-    project/                     project page sections (one template)
+    project/                     project page sections (one template), SerenovaBrochureRequest
   content/
     site.ts                      routes, anchors, navigation, socials, contact
     footer.ts                    footer copy and link groups (renders only confirmed contact details)
@@ -164,9 +188,12 @@ src/
     projects/                    one file per project + types + registry
     assets.ts                    every image / film reference
   hooks/                         useAnchorScroll, useRevealOnScroll, useScrolledPast, useSnapTrack, useEnquiry
-  lib/                           gsap.ts, smooth-scroll.ts, page.ts, reveal.ts, enquiry.ts
+  emails/                        SerenovaBrochureEmail (HTML + plain text)
+  lib/                           gsap.ts, smooth-scroll.ts, page.ts, reveal.ts, enquiry.ts, brochure.ts
   styles/                        theme.css (tokens), base.css, utilities.css, motion.css
+api/                             Vercel Functions (brochure-request.ts)
 ```
 
 The project keeps content in `src/content/*.ts` (not `constants/*.js`) and styles in `src/styles/`
-(not `lib/index.css`); new work follows those existing conventions.
+(not `lib/index.css`); new work follows those existing conventions. `.env.example` documents the
+server-only brochure variables; `.env.local` is ignored. The endpoint does not persist leads.

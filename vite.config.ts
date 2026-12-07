@@ -1,8 +1,10 @@
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { existsSync, readFileSync } from 'node:fs'
+import { Readable } from 'node:stream'
 import { resolve } from 'node:path'
-import { defineConfig, type Connect, type Plugin } from 'vite'
+import { defineConfig, loadEnv, type Connect, type Plugin } from 'vite'
+import { handleBrochureRequest } from './api/brochure-request.ts'
 import { brandAssets } from './src/content/assets.ts'
 import { brand } from './src/content/brand.ts'
 import { publishedProjects } from './src/content/projects/index.ts'
@@ -124,10 +126,72 @@ function trailingSlash(): Plugin {
   }
 }
 
+/** Run the existing Vercel Web Handler behind Vite during local development. */
+function brochureApi(): Plugin {
+  const route = '/api/brochure-request'
+  const middleware: Connect.NextHandleFunction = (incoming, outgoing, next) => {
+    let pathname: string
+    try {
+      pathname = new URL(incoming.url ?? '/', 'http://localhost').pathname
+    } catch {
+      next()
+      return
+    }
+    if (pathname !== route) {
+      next()
+      return
+    }
+
+    void (async () => {
+      const headers = new Headers()
+      for (let index = 0; index < incoming.rawHeaders.length; index += 2) {
+        headers.append(incoming.rawHeaders[index], incoming.rawHeaders[index + 1])
+      }
+
+      const method = incoming.method ?? 'GET'
+      const init: RequestInit & { duplex?: 'half' } = { method, headers }
+      if (method !== 'GET' && method !== 'HEAD') {
+        init.body = Readable.toWeb(incoming) as ReadableStream<Uint8Array>
+        init.duplex = 'half'
+      }
+
+      const request = new Request(new URL(incoming.url ?? route, 'http://localhost'), init)
+      const response = await handleBrochureRequest(request)
+      const body = Buffer.from(await response.arrayBuffer())
+
+      outgoing.statusCode = response.status
+      response.headers.forEach((value, name) => outgoing.setHeader(name, value))
+      outgoing.end(body)
+    })().catch(next)
+  }
+
+  return {
+    name: 'brochure-api-dev',
+    configureServer: (server) => void server.middlewares.use(middleware),
+  }
+}
+
 // https://vite.dev/config/
-export default defineConfig({
-  plugins: [htmlPartials(), trailingSlash(), react(), tailwindcss()],
-  build: {
-    rollupOptions: { input: pages },
-  },
+const serverEnvNames = [
+  'RESEND_API_KEY',
+  'BROCHURE_FROM_EMAIL',
+  'BROCHURE_REPLY_TO',
+  'SERENOVA_BROCHURE_URL',
+  'BROCHURE_ALLOWED_ORIGINS',
+] as const
+
+export default defineConfig(({ mode }) => {
+  // Vite does not put .env files in process.env. Load only the API's server-side
+  // values here; they are never returned as client env or exposed through VITE_.
+  const env = loadEnv(mode, root, '')
+  for (const name of serverEnvNames) {
+    if (process.env[name] === undefined && env[name] !== undefined) process.env[name] = env[name]
+  }
+
+  return {
+    plugins: [htmlPartials(), trailingSlash(), brochureApi(), react(), tailwindcss()],
+    build: {
+      rollupOptions: { input: pages },
+    },
+  }
 })

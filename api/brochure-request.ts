@@ -1,0 +1,205 @@
+import { renderSerenovaBrochureEmail } from '../src/emails/SerenovaBrochureEmail.ts'
+import { normalizeEmail, normalizeFullName, validateBrochureValues } from '../src/lib/brochure.ts'
+
+const RESEND_EMAILS_URL = 'https://api.resend.com/emails'
+const MAX_BODY_BYTES = 4096
+const RATE_WINDOW_MS = 15 * 60 * 1000
+const RATE_LIMIT = 5
+const SEND_TIMEOUT_MS = 10_000
+
+type RateBucket = { count: number; resetAt: number }
+const rateBuckets = new Map<string, RateBucket>()
+
+const json = (status: number, body: Record<string, unknown>, headers: Record<string, string> = {}) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers },
+  })
+
+function validConfiguredBrochureUrl(value: string | undefined) {
+  if (!value?.trim()) return undefined
+  try {
+    const url = new URL(value.trim())
+    if (url.protocol !== 'https:' || url.username || url.password) return undefined
+    if (['localhost', '127.0.0.1', '::1'].includes(url.hostname.toLowerCase())) return undefined
+    return url.toString()
+  } catch {
+    return undefined
+  }
+}
+
+function validSender(value: string | undefined) {
+  const configured = value?.trim()
+  const match = configured && /^(?:[^<>]*<([^<>]+)>|([^<>]+))$/.exec(configured)
+  const email = (match?.[1] ?? match?.[2])?.trim().toLowerCase()
+  if (!email || !/^[^\s@<>]+@(?:[a-z0-9-]+\.)*productspalace\.com$/i.test(email)) return undefined
+  return email
+}
+
+function validReplyTo(value: string | undefined) {
+  const email = value?.trim().toLowerCase()
+  if (!email) return undefined
+  if (email.length > 254 || !/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]{2,})+$/.test(email)) return undefined
+  return email
+}
+
+function originAllowed(origin: string | null) {
+  if (!origin) return false
+  let parsed: URL
+  try {
+    parsed = new URL(origin)
+  } catch {
+    return false
+  }
+  if (parsed.origin !== origin) return false
+
+  const allowed = new Set(['https://www.productspalace.com', 'https://productspalace.com'])
+  if (process.env.VERCEL_ENV !== 'production') {
+    allowed.add('http://localhost:3000')
+    allowed.add('http://localhost:4173')
+    allowed.add('http://localhost:5173')
+    allowed.add('http://127.0.0.1:3000')
+    allowed.add('http://127.0.0.1:5173')
+  }
+  for (const candidate of process.env.BROCHURE_ALLOWED_ORIGINS?.split(',') ?? []) {
+    const value = candidate.trim().replace(/\/$/, '')
+    if (value) allowed.add(value)
+  }
+  return allowed.has(origin)
+}
+
+function consumeRateLimit(key: string, now = Date.now()) {
+  for (const [candidate, bucket] of rateBuckets) {
+    if (bucket.resetAt <= now) rateBuckets.delete(candidate)
+  }
+
+  const bucket = rateBuckets.get(key)
+  if (!bucket || bucket.resetAt <= now) {
+    rateBuckets.set(key, { count: 1, resetAt: now + RATE_WINDOW_MS })
+    return { allowed: true, retryAfter: 0 }
+  }
+  if (bucket.count >= RATE_LIMIT) {
+    return { allowed: false, retryAfter: Math.max(1, Math.ceil((bucket.resetAt - now) / 1000)) }
+  }
+  bucket.count += 1
+  return { allowed: true, retryAfter: 0 }
+}
+
+export async function handleBrochureRequest(request: Request) {
+  if (request.method !== 'POST') return json(405, { ok: false, error: 'method_not_allowed' }, { Allow: 'POST' })
+  if (!originAllowed(request.headers.get('origin'))) return json(403, { ok: false, error: 'forbidden' })
+  if (!request.headers.get('content-type')?.toLowerCase().includes('application/json')) {
+    return json(415, { ok: false, error: 'unsupported_media_type' })
+  }
+
+  const declaredLength = Number(request.headers.get('content-length') ?? 0)
+  if (declaredLength > MAX_BODY_BYTES) return json(413, { ok: false, error: 'request_too_large' })
+
+  const forwardedFor = request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim()
+  const ip = request.headers.get('x-real-ip')?.trim() || forwardedFor || 'unknown'
+  const rate = consumeRateLimit(ip)
+  if (!rate.allowed) {
+    return json(429, { ok: false, error: 'rate_limited' }, { 'Retry-After': String(rate.retryAfter) })
+  }
+
+  let rawBody = ''
+  let receivedBytes = 0
+  try {
+    const reader = request.body?.getReader()
+    if (reader) {
+      const decoder = new TextDecoder()
+      while (true) {
+        const { value, done } = await reader.read()
+        if (done) break
+        receivedBytes += value.byteLength
+        if (receivedBytes > MAX_BODY_BYTES) {
+          await reader.cancel()
+          return json(413, { ok: false, error: 'request_too_large' })
+        }
+        rawBody += decoder.decode(value, { stream: true })
+      }
+      rawBody += decoder.decode()
+    }
+  } catch {
+    return json(400, { ok: false, error: 'invalid_request' })
+  }
+
+  let body: unknown
+  try {
+    body = JSON.parse(rawBody)
+  } catch {
+    return json(400, { ok: false, error: 'invalid_request' })
+  }
+  if (typeof body !== 'object' || body === null || Array.isArray(body)) return json(400, { ok: false, error: 'invalid_request' })
+
+  const input = body as Record<string, unknown>
+  if (typeof input.website !== 'string' || input.website.trim()) return json(422, { ok: false, error: 'invalid_request' })
+  if (typeof input.fullName !== 'string' || typeof input.email !== 'string') {
+    return json(422, { ok: false, error: 'invalid_input' })
+  }
+  if (typeof input.requestId !== 'string' || !/^[a-zA-Z0-9._/-]{1,100}$/.test(input.requestId)) {
+    return json(422, { ok: false, error: 'invalid_input' })
+  }
+
+  const fullName = normalizeFullName(input.fullName)
+  const email = normalizeEmail(input.email)
+  const errors = validateBrochureValues({ fullName, email })
+  if (Object.keys(errors).length > 0) return json(422, { ok: false, error: 'invalid_input' })
+
+  const apiKey = process.env.RESEND_API_KEY?.trim()
+  const sender = validSender(process.env.BROCHURE_FROM_EMAIL)
+  const brochureUrl = validConfiguredBrochureUrl(process.env.SERENOVA_BROCHURE_URL)
+  const replyToConfig = process.env.BROCHURE_REPLY_TO?.trim()
+  const replyTo = validReplyTo(replyToConfig)
+
+  if (!apiKey || !sender || !brochureUrl || (replyToConfig && !replyTo)) {
+    return json(503, { ok: false, error: 'not_configured' })
+  }
+
+  const { html, text } = renderSerenovaBrochureEmail({ fullName, brochureUrl })
+  const payload: Record<string, unknown> = {
+    from: `Products Palace <${sender}>`,
+    to: [email],
+    subject: 'Your Serenova Brochure | Products Palace',
+    html,
+    text,
+  }
+  if (replyTo) payload.reply_to = replyTo
+
+  try {
+    const providerResponse = await fetch(RESEND_EMAILS_URL, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+        'Idempotency-Key': `serenova-brochure/${input.requestId}`,
+      },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
+    })
+
+    if (!providerResponse.ok) {
+      console.error(`Resend brochure request failed (HTTP ${providerResponse.status}).`)
+      return json(502, { ok: false, error: 'email_provider_error' })
+    }
+
+    let providerResult: unknown
+    try {
+      providerResult = await providerResponse.json()
+    } catch {
+      return json(502, { ok: false, error: 'email_provider_error' })
+    }
+    if (typeof providerResult !== 'object' || providerResult === null || !('id' in providerResult) || typeof providerResult.id !== 'string') {
+      return json(502, { ok: false, error: 'email_provider_error' })
+    }
+
+    return json(200, { ok: true })
+  } catch {
+    console.error('Resend brochure request failed before confirmation.')
+    return json(502, { ok: false, error: 'email_provider_error' })
+  }
+}
+
+export default {
+  fetch: handleBrochureRequest,
+}

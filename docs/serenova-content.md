@@ -76,7 +76,7 @@ Replaces the three placeholder planned-feature cards. Keeps its anchor and its p
 
 | # | Section | Headline | Purpose / feeling |
 | --- | --- | --- | --- |
-| 1 | Hero | *A residential experience by Products Palace* / **Serenova** / *Where life finds its balance.* / Homes planned for quieter moments, meaningful connections and the freedom to live life on your own terms. CTAs *Get in Touch* (dialog, Serenova selected), *Discover Serenova*. Fact bar: 2 · 3 · 4 Bedroom maisonettes · Boys’ quarters With every home · Padel court And a play area · Planned Project status | "I want to come home like that." |
+| 1 | Hero | *A residential experience by Products Palace* / **Serenova** / *Where life finds its balance.* / Homes planned for quieter moments, meaningful connections and the freedom to live life on your own terms. CTAs *Get in Touch* (dialog, Serenova selected), *Download Brochure* (request dialog). Fact bar: 2 · 3 · 4 Bedroom maisonettes · Boys’ quarters With every home · Padel court And a play area · Planned Project status | "I want to come home like that." |
 | 2 | Welcome | *Welcome to Serenova* / **A Place to Live More Meaningfully**: what makes a home meaningful (space to think, room to grow, moments to share, freedom to step away); privacy, connection and comfort in balance; "the life you are becoming" | Connection: Serenova introduced on its own terms, never through the company's history, and never as though residents already live there |
 | 3 | Project summary | *At a glance* / **Project Summary**: Project · Project type (managed residential community) · Residences · With every home (individual boys’ quarters) · Planned amenities · Status (Planned) | Facts, kept apart from the storytelling. No location, price, units, sizes or dates |
 | 4 | Residences | *The residences* / **Room for Every Chapter**; tabs: *Space to begin.* (two bedrooms, for new beginnings: privacy, independence, ambition) · *Room to grow.* (three, a growing family) · *Together, across generations.* (four, generations together). Note: floor plans and sizes will be shared once confirmed | Imagination: the visitor finds their season of life |
@@ -87,9 +87,10 @@ Replaces the three placeholder planned-feature cards. Keeps its anchor and its p
 
 Community and belonging are carried by the welcome and the managed-community amenity rather than
 a separate section. Sections not shown because their data does not exist yet: location /
-neighbourhood ("Closer to what matters" once a location is confirmed), brochure
-button, floor plans, residence specifications, previous / next and other projects (they
-appear automatically once a second project is published).
+neighbourhood ("Closer to what matters" once a location is confirmed), the approved brochure
+PDF, floor plans, residence specifications, previous / next and other projects (they appear
+automatically once a second project is published). The brochure request UI is present, but the
+server will not send email until the approved PDF URL and Resend settings are configured.
 
 **Not adopted from the reference:** prices, unit counts, "limited units", distances, a map, an
 agent's phone number and the auto-opening enquiry modal (brand voice: invite, don't push).
@@ -111,7 +112,8 @@ Nothing in this table appears in the interface. Add each to `serenova.ts` once c
 | How the community will be managed and secured | Amenity *Peace of mind begins at home* | From the brand story; confirm |
 | Timeline, construction start, completion, handover | none | PENDING; never shown |
 | Approvals, title, consultants, partners | none | PENDING; never shown |
-| Brochure (PDF) | `brochure` | PENDING; the button renders once set |
+| Brochure (PDF) | `SERENOVA_BROCHURE_URL` | MISSING; no approved PDF in the repository. The request endpoint refuses to send until configured. |
 | Whether the interiors show a specific residence type | `imageIsOfResidence` | Not stated; captioned as illustrative |
+| Brochure email provider, verified sender and production endpoint | `docs/brochure-email-setup.md` | PENDING external account, DNS, Vercel and environment setup |
 | Production domain (canonical and `og:url`) | `projects/index.html`, `src/partials/project-head.html` | PLACEHOLDER |
 | Enquiry backend | `src/lib/enquiry.ts` (`VITE_ENQUIRY_ENDPOINT`) | No submission endpoint yet |

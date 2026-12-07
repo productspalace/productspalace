@@ -1,75 +1,50 @@
-# React + TypeScript + Vite
+# Products Palace
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Products Palace is a multi-page Vite 8 + React 19 + TypeScript website. Its pages are built as
+separate HTML documents for static routing and metadata. The shared site shell uses Tailwind CSS
+v4, GSAP motion and Lenis scrolling. Project content and registered assets live in `src/content/`.
 
-Currently, two official plugins are available:
+## Local development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Install the dependencies and start the Vite development server:
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```sh
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+The Serenova brochure request runs through a Vite development middleware during local development,
+so `npm run dev` serves both the site and `/api/brochure-request`. Production uses the existing
+Vercel Node function in `api/brochure-request.ts`. Keep its environment variables in `.env.local`
+or the Vercel project settings; never add a `VITE_` prefix to secrets.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Build and checks
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```sh
+npm test
+npm run lint
+npm run build
 ```
+
+The test command uses Node's TypeScript stripping support (Node 22.6 or later). The build produces
+static files in `dist/`.
+
+## Pages and project setup
+
+- Home: `/`
+- About: `/about/`
+- Projects: `/projects/`
+- Project detail: `/projects/<slug>/`
+
+See [`docs/architecture.md`](docs/architecture.md), [`docs/design-system.md`](docs/design-system.md),
+and [`asset-manifest.md`](asset-manifest.md) for structure, UI conventions and assets.
+
+## Serenova brochure email
+
+The project hero opens a full-name and email request dialog. A Vercel server function validates
+the request and sends a Products Palace email through Resend. No approved Serenova brochure PDF was
+found in the repository, so the endpoint does not send until the approved HTTPS PDF URL and sender
+credentials have been configured. There is no lead database connected.
+
+See [`docs/brochure-email-setup.md`](docs/brochure-email-setup.md) for Resend domain setup, DNS,
+server-only environment variables, deployment requirements, testing and troubleshooting.

@@ -2,6 +2,7 @@ import { projectAnchors, projectLabels } from '../../content/project-page'
 import type { Project } from '../../content/projects'
 import { onThisPage } from '../../content/site'
 import { revealDelay } from '../../lib/reveal'
+import { SerenovaBrochureRequest } from './SerenovaBrochureRequest'
 import { GetInTouchButton } from '../enquiry/GetInTouchButton'
 import { AssetImage } from '../ui/AssetImage'
 import { Icon } from '../ui/Icon'
@@ -64,10 +65,14 @@ export function ProjectHero({ project }: { project: Project }) {
           <GetInTouchButton project={project.slug} className="btn btn-primary min-h-[3.125rem] hover:text-white">
             {project.enquiry.label}
           </GetInTouchButton>
-          <a href={onThisPage(projectAnchors.story)} className="link-arrow text-white">
-            {projectLabels.discover(project.name)}
-            <Icon name="arrow-right" size={19} />
-          </a>
+          {project.slug === 'serenova' ? (
+            <SerenovaBrochureRequest />
+          ) : (
+            <a href={onThisPage(projectAnchors.story)} className="link-arrow text-white">
+              {projectLabels.discover(project.name)}
+              <Icon name="arrow-right" size={19} />
+            </a>
+          )}
         </div>
       </div>
 

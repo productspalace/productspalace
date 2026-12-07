@@ -106,6 +106,16 @@ token is a validation colour.
 | Logo sizes | `Logo.tsx` (`logoSizes`) | `header`: lock-up 136 px wide in the 64 px condensed bar, mark 40 px in the 104 px transparent bar. `compact`: lock-up 110 px (124 px from 768 px). `footer`: mark 48 px. Loader: 128 / 160 px (`head.html`) |
 | Dialog motion | `GetInTouchModal.tsx` | Espresso veil (75 %) fades in 0.5 s; the card rises 32 px over 0.8 s (`power3.out`); rows settle with a 40 ms stagger. Out: card drops and fades in 0.32 s, veil 0.4 s. Reduced motion: 0.2 s fades |
 
+## Serenova brochure request
+
+| Addition | Where | Use |
+| --- | --- | --- |
+| `SerenovaBrochureRequest` | `src/components/project/SerenovaBrochureRequest.tsx` | Serenova hero action retains the existing `link-arrow` style and opens a native `<dialog>` with focus containment, Escape/backdrop close, scroll lock, focus restoration and reduced-motion-aware GSAP motion |
+| Brochure fields and states | `src/content/brochure.ts`, `src/lib/brochure.ts` | Shared request copy, normalisation, full-name/email validation, server submission and accepted/failure states |
+| Transactional email | `src/emails/SerenovaBrochureEmail.ts` | Separate HTML table email and plain-text alternative using the official logo and email-safe fonts |
+| Request endpoint | `api/brochure-request.ts` | Server-only Resend API call, allowlisted origins, honeypot, bounded input, basic per-instance rate limit and provider idempotency |
+| Approved PDF | `.env` → `SERENOVA_BROCHURE_URL` | Deliberately unset; no approved Serenova brochure was found. The endpoint does not send without this HTTPS URL |
+
 ## UI registry
 
 | Component | File | Notes |
@@ -156,6 +166,7 @@ token is a validation colour.
 | `EnquiryProvider`, `useEnquiry` | `src/components/enquiry/`, `src/hooks/useEnquiry.ts` | One dialog per page; `useEnquiry()({ project, residence })` opens it |
 | `GetInTouchButton` | `src/components/enquiry/GetInTouchButton.tsx` | Every Get in Touch control (takes any button classes; `project`, `residence`, `onBeforeOpen`) |
 | `GetInTouchModal`, `EnquiryForm` | `src/components/enquiry/` | Native `<dialog>` with GSAP entrance; two-column form (one column below 640 px), honest success / failure states |
+| `SerenovaBrochureRequest` | `src/components/project/SerenovaBrochureRequest.tsx` | Hero button and brochure request dialog on the Serenova page only |
 | `ProjectsPage`, `ProjectPage` | `src/pages/` | Section order |
 
 Content and copy: `src/content/site.ts` (navigation, contact), `src/content/footer.ts` (footer), `src/content/home.ts`
