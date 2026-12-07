@@ -1,4 +1,10 @@
 {
+  "compilerOptions": {
+    // Vercel compiles root /api functions from these options; the app config sets its own types.
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "types": ["node"]
+  },
   "files": [],
   "references": [
     { "path": "./tsconfig.app.json" },

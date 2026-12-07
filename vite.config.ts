@@ -4,7 +4,6 @@ import { existsSync, readFileSync } from 'node:fs'
 import { Readable } from 'node:stream'
 import { resolve } from 'node:path'
 import { defineConfig, loadEnv, type Connect, type Plugin } from 'vite'
-import { handleBrochureRequest } from './api/brochure-request.ts'
 import { brandAssets } from './src/content/assets.ts'
 import { brand } from './src/content/brand.ts'
 import { publishedProjects } from './src/content/projects/index.ts'
@@ -129,6 +128,7 @@ function trailingSlash(): Plugin {
 /** Run the existing Vercel Web Handler behind Vite during local development. */
 function brochureApi(): Plugin {
   const route = '/api/brochure-request'
+  let handleBrochureRequest: ((request: Request) => Promise<Response>) | undefined
   const middleware: Connect.NextHandleFunction = (incoming, outgoing, next) => {
     let pathname: string
     try {
@@ -138,6 +138,10 @@ function brochureApi(): Plugin {
       return
     }
     if (pathname !== route) {
+      next()
+      return
+    }
+    if (!handleBrochureRequest) {
       next()
       return
     }
@@ -167,7 +171,13 @@ function brochureApi(): Plugin {
 
   return {
     name: 'brochure-api-dev',
-    configureServer: (server) => void server.middlewares.use(middleware),
+    configureServer: async (server) => {
+      const api = await server.ssrLoadModule('/api/brochure-request.ts') as {
+        handleBrochureRequest: (request: Request) => Promise<Response>
+      }
+      handleBrochureRequest = api.handleBrochureRequest
+      server.middlewares.use(middleware)
+    },
   }
 }
 

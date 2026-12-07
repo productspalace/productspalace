@@ -1,5 +1,5 @@
-import { renderSerenovaBrochureEmail } from '../src/emails/SerenovaBrochureEmail.ts'
-import { normalizeEmail, normalizeFullName, validateBrochureValues } from '../src/lib/brochure.ts'
+import { renderSerenovaBrochureEmail } from '../src/emails/SerenovaBrochureEmail'
+import { normalizeEmail, normalizeFullName, validateBrochureValues } from '../src/lib/brochure'
 
 const RESEND_EMAILS_URL = 'https://api.resend.com/emails'
 const MAX_BODY_BYTES = 4096
@@ -95,7 +95,8 @@ export async function handleBrochureRequest(request: Request) {
   const declaredLength = Number(request.headers.get('content-length') ?? 0)
   if (declaredLength > MAX_BODY_BYTES) return json(413, { ok: false, error: 'request_too_large' })
 
-  const forwardedFor = request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim()
+  const forwardedAddresses = request.headers.get('x-forwarded-for')?.split(',')
+  const forwardedFor = forwardedAddresses?.[forwardedAddresses.length - 1]?.trim()
   const ip = request.headers.get('x-real-ip')?.trim() || forwardedFor || 'unknown'
   const rate = consumeRateLimit(ip)
   if (!rate.allowed) {
