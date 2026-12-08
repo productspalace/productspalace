@@ -13,13 +13,13 @@ type Tone = 'light' | 'dark'
 function DesktopNav({ tone, label }: { tone: Tone; label: string }) {
   return (
     <nav aria-label={label}>
-      <ul className="flex items-center gap-11">
+      <ul className="flex items-center gap-8 2xl:gap-11">
         {mainNav.map((item) => (
           <li key={item.href}>
             <a
               href={item.href}
               aria-current={ariaCurrent(item.page, item.section)}
-              className={`text-sm font-medium transition-colors duration-200 hover:text-accent aria-[current]:underline aria-[current]:underline-offset-4 ${
+              className={`whitespace-nowrap text-sm font-medium transition-colors duration-200 hover:text-accent aria-[current]:underline aria-[current]:underline-offset-4 ${
                 tone === 'light' ? 'text-white' : 'text-fg'
               }`}
             >

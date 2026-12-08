@@ -15,8 +15,10 @@ export type ImageAsset = {
   alt: string
   width: number
   height: number
-  /** CSS object-position, used where the crop matters. */
+  /** CSS object-position, used where the crop matters (desktop when mobilePosition is also set). */
   position?: string
+  /** Optional mobile (< md) CSS object-position when desktop and mobile crops differ. */
+  mobilePosition?: string
   /** Responsive candidates (`url 640w, …`). Pair with a `sizes` attribute where the image is rendered. */
   srcSet?: string
   /**
@@ -67,6 +69,7 @@ export const brandAssets = {
 }
 
 const P = '/assets/placeholders'
+const HOME_PHOTOS = '/assets/homepage'
 
 const img = (id: string, src: string, alt: string, width: number, height: number, position?: string): ImageAsset => ({
   id,
@@ -77,11 +80,29 @@ const img = (id: string, src: string, alt: string, width: number, height: number
   position,
 })
 
+const homePhoto = (
+  id: string,
+  file: string,
+  alt: string,
+  width: number,
+  height: number,
+  position?: string,
+  mobilePosition?: string,
+): ImageAsset => ({
+  id,
+  src: `${HOME_PHOTOS}/${file}`,
+  alt,
+  width,
+  height,
+  position,
+  mobilePosition,
+})
+
 export const heroSlides: ImageAsset[] = [
-  img('hero-01', 'hero/hero-01.jpg', 'Contemporary Lagos residence with warm interior lighting at dusk', 1920, 1080),
-  img('hero-02', 'hero/hero-02.jpg', 'Private residential pool terrace and shaded pavilion at twilight', 1920, 1080),
-  img('hero-03', 'hero/hero-03.jpg', 'Sunlit limestone and cream maisonette opening onto a landscaped courtyard pool', 1920, 1080),
-  img('hero-04', 'hero/hero-04.jpg', 'Contemporary family maisonette in a gated estate in golden afternoon light', 1920, 1080),
+  homePhoto('hero-01', 'facade.webp', 'White residence with charcoal-framed glazing and palms at the frontage', 1578, 996, '60% 46%', '62% 45%'),
+  homePhoto('hero-02', 'entry.webp', 'Open timber door looking through to a naturally lit hallway', 1535, 1024, '48% 50%', '43% 49%'),
+  homePhoto('hero-03', 'living-staged.webp', 'Living room with a linen sofa and an open black staircase', 1675, 939, '55% 55%', '45% 65%'),
+  homePhoto('hero-04', 'balcony.webp', 'Covered balcony with glass railing and pale tile', 1649, 954, '49% 49%', '49% 52%'),
 ]
 
 export const heroFilm: VideoAsset = {
@@ -91,27 +112,35 @@ export const heroFilm: VideoAsset = {
 }
 
 export const aboutGallery: ImageAsset[] = [
-  img('about-01', 'about/lifestyle-01.jpg', 'Open staircase beside wide sliding glass doors opening onto a shaded terrace and pool', 1000, 600, 'center 48%'),
-  img('about-02', 'about/lifestyle-02.jpg', 'Calm bedroom with an upholstered headboard', 720, 600),
-  img('about-03', 'about/lifestyle-03.jpg', 'Bright kitchen with a marble island', 520, 900),
-  img('about-04', 'about/lifestyle-04.jpg', 'Shaded limestone residence overlooking a serene courtyard pool and lush garden', 1000, 860, 'center 55%'),
+  homePhoto('about-01', 'stair.webp', 'Black open staircase beside a softly lit tiled landing', 1621, 970, '55% 52%', '52% 52%'),
+  homePhoto('about-02', 'bedroom-staged.webp', 'Bedroom with an upholstered bed and timber wardrobe', 1470, 1070, '46% 60%', '45% 60%'),
+  homePhoto('about-03', 'kitchen.webp', 'Fitted kitchen with warm cabinetry and a pale worktop', 1534, 1025, '55% 53%', '51% 54%'),
+  homePhoto('about-04', 'facade.webp', 'White residential frontage with dark-framed glazing and palms', 1578, 996, '62% 48%', '61% 48%'),
 ]
 
 /**
  * "The lives we design around" carousel, one image per household (same order as
- * `people.stories` in home.ts). Placeholders reuse photos from other folders.
+ * `people.stories` in home.ts). Scoped strictly to the homepage carousel.
  */
 export const peopleImages: ImageAsset[] = [
-  img('people-building', 'process/step-02.jpg', 'A woman working calmly at her laptop beside an open window in a quiet home study', 640, 900, 'center 35%'),
-  img('people-newlyweds', 'about/lifestyle-03.jpg', 'A bright kitchen with a marble island, set for cooking at home', 520, 900),
-  img('people-family', 'process/step-04.jpg', 'A contemporary family maisonette with a landscaped lawn and paved driveway', 640, 900),
-  img('people-arrived', 'expertise/film-poster.jpg', 'A spacious living room with room for the whole family to gather', 1920, 1080),
+  homePhoto('people-building', 'study-staged.webp', 'Study with a compact walnut desk beside a window', 1672, 941, '49% 56%', '45% 57%'),
+  homePhoto('people-newlyweds', 'kitchen.webp', 'Fitted kitchen with a pale worktop and charcoal lower cabinets', 1534, 1025, '49% 54%', '46% 55%'),
+  homePhoto('people-family', 'kids-staged.webp', 'Child’s room with a daybed near the window', 1535, 1024, '70% 58%', '73% 62%'),
+  homePhoto('people-arrived', 'dining-staged.webp', 'Family dining area with a walnut table and soft upholstered chairs', 1024, 1536, '58% 58%', '59% 61%'),
 ]
 
 export const expertiseFilm: VideoAsset = {
   id: 'expertise-film',
   src: undefined,
-  poster: img('expertise-film-poster', 'expertise/film-poster.jpg', 'A calm, sunlit living room', 1920, 1080),
+  poster: homePhoto(
+    'expertise-film-poster',
+    'living-staged.webp',
+    'Living room with neutral linen furniture and a black open stair',
+    1675,
+    939,
+    '55% 58%',
+    '47% 63%',
+  ),
 }
 
 /** "Our promise" cards (decorative, under a dark gradient), same order as `promises` in brand.ts. */

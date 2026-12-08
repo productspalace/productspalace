@@ -57,14 +57,14 @@ export type NavLink = Link & {
 }
 
 export const mainNav: NavLink[] = [
+  { label: 'Home', href: routes.home, page: 'home' },
   { label: 'About', href: routes.about, page: 'about' },
   { label: 'Projects', href: routes.projects, page: 'projects', section: ['project'] },
   { label: 'Who we build for', href: homeSection(anchors.people) },
   { label: 'Our promise', href: homeSection(anchors.promise) },
 ]
 
-/** The mobile menu has room for an explicit Home item. */
-export const mobileNav: NavLink[] = [{ label: 'Home', href: routes.home, page: 'home' }, ...mainNav]
+export const mobileNav: NavLink[] = mainNav
 
 export type SocialId = 'facebook' | 'x' | 'youtube' | 'instagram' | 'linkedin' | 'whatsapp'
 export type SocialLink = { id: SocialId; label: string; href: string }

@@ -646,3 +646,12 @@
   text-transform: uppercase;
   color: var(--color-fg);
 }
+
+/* Responsive object-position for curated focal crops (mobile < md, desktop >= md). */
+@utility img-focal {
+  object-position: var(--img-pos-mobile, center);
+
+  @variant md {
+    object-position: var(--img-pos-desktop, var(--img-pos-mobile, center));
+  }
+}
