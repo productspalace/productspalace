@@ -78,10 +78,10 @@ const img = (id: string, src: string, alt: string, width: number, height: number
 })
 
 export const heroSlides: ImageAsset[] = [
-  img('hero-01', 'hero/hero-01.jpg', 'Contemporary home with warm interior lighting at dusk', 1920, 1080),
-  img('hero-02', 'hero/hero-02.jpg', 'Resort-style pool terrace beside a residence at twilight', 1920, 1080),
-  img('hero-03', 'hero/hero-03.jpg', 'White villa with a long infinity pool', 1920, 1080),
-  img('hero-04', 'hero/hero-04.jpg', 'Modern family villa with landscaped garden and pool', 1920, 1080),
+  img('hero-01', 'hero/hero-01.jpg', 'Contemporary Lagos residence with warm interior lighting at dusk', 1920, 1080),
+  img('hero-02', 'hero/hero-02.jpg', 'Private residential pool terrace and shaded pavilion at twilight', 1920, 1080),
+  img('hero-03', 'hero/hero-03.jpg', 'Sunlit limestone and cream maisonette opening onto a landscaped courtyard pool', 1920, 1080),
+  img('hero-04', 'hero/hero-04.jpg', 'Contemporary family maisonette in a gated estate in golden afternoon light', 1920, 1080),
 ]
 
 export const heroFilm: VideoAsset = {
@@ -91,10 +91,10 @@ export const heroFilm: VideoAsset = {
 }
 
 export const aboutGallery: ImageAsset[] = [
-  img('about-01', 'about/lifestyle-01.jpg', 'Open staircase leading to a terrace with a pool view', 1000, 600, 'center 48%'),
+  img('about-01', 'about/lifestyle-01.jpg', 'Open staircase beside wide sliding glass doors opening onto a shaded terrace and pool', 1000, 600, 'center 48%'),
   img('about-02', 'about/lifestyle-02.jpg', 'Calm bedroom with an upholstered headboard', 720, 600),
   img('about-03', 'about/lifestyle-03.jpg', 'Bright kitchen with a marble island', 520, 900),
-  img('about-04', 'about/lifestyle-04.jpg', 'Tropical pool deck surrounded by palms', 1000, 860, 'center 55%'),
+  img('about-04', 'about/lifestyle-04.jpg', 'Shaded limestone residence overlooking a serene courtyard pool and lush garden', 1000, 860, 'center 55%'),
 ]
 
 /**
@@ -102,9 +102,9 @@ export const aboutGallery: ImageAsset[] = [
  * `people.stories` in home.ts). Placeholders reuse photos from other folders.
  */
 export const peopleImages: ImageAsset[] = [
-  img('people-building', 'process/step-02.jpg', 'A woman working at her laptop at a quiet desk', 640, 900, 'center 35%'),
+  img('people-building', 'process/step-02.jpg', 'A woman working calmly at her laptop beside an open window in a quiet home study', 640, 900, 'center 35%'),
   img('people-newlyweds', 'about/lifestyle-03.jpg', 'A bright kitchen with a marble island, set for cooking at home', 520, 900),
-  img('people-family', 'process/step-04.jpg', 'A family house with a lawn and a wide driveway', 640, 900),
+  img('people-family', 'process/step-04.jpg', 'A contemporary family maisonette with a landscaped lawn and paved driveway', 640, 900),
   img('people-arrived', 'expertise/film-poster.jpg', 'A spacious living room with room for the whole family to gather', 1920, 1080),
 ]
 
@@ -145,10 +145,10 @@ export const aboutImages = {
 
 /** "The lives we design around", one image per household (same order as `theLives.households` in about.ts). */
 export const aboutPeopleImages: ImageAsset[] = [
-  img('about-people-building', 'process/step-02.jpg', 'A woman working calmly at her laptop at a quiet desk', 640, 900, 'center 30%'),
+  img('about-people-building', 'process/step-02.jpg', 'A woman working calmly at her laptop beside an open window in a quiet home study', 640, 900, 'center 30%'),
   img('about-people-newlyweds', 'about/lifestyle-03.jpg', 'A bright kitchen ready for cooking dinner together', 520, 900),
-  img('about-people-family', 'process/step-04.jpg', 'A family house with a lawn and a wide driveway', 640, 900),
-  img('about-people-arrived', 'projects/project-05.jpg', 'A spacious two-storey family home with a front garden', 1400, 1220),
+  img('about-people-family', 'process/step-04.jpg', 'A contemporary family maisonette with a landscaped lawn and paved driveway', 640, 900),
+  img('about-people-arrived', 'projects/project-05.jpg', 'A spacious two-storey contemporary family residence with a landscaped front garden', 1400, 1220),
 ]
 
 /* -------------------------------------------------------------------------- */
