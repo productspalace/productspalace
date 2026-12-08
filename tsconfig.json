@@ -1,8 +1,9 @@
 {
   "compilerOptions": {
-    // Vercel compiles root /api functions from these options; the app config sets its own types.
-    "module": "esnext",
-    "moduleResolution": "bundler",
+    // Vercel compiles root /api functions from these options under Node ESM ("type": "module");
+    // the app config sets its own bundler options and types.
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
     "types": ["node"]
   },
   "files": [],

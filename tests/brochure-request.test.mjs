@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import { request as httpRequest } from 'node:http'
+import { createServer as createHttpServer, request as httpRequest } from 'node:http'
+import { PassThrough } from 'node:stream'
 import { after, test } from 'node:test'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -29,7 +30,65 @@ const moduleLoader = await createServer({
   logLevel: 'error',
   server: { middlewareMode: true, ws: false },
 })
-const { handleBrochureRequest } = await moduleLoader.ssrLoadModule('/api/brochure-request.ts')
+const { default: brochureRequestHandler, handleBrochureRequest } = await moduleLoader.ssrLoadModule('/api/brochure-request.ts')
+
+async function invokeNodeHandler(handler, {
+  method = 'POST',
+  path = '/api/brochure-request',
+  headers = {},
+  body,
+  simulateVercelHelpers = false,
+} = {}) {
+  const server = createHttpServer(async (req, res) => {
+    if (simulateVercelHelpers && req.headers['content-type'] !== undefined) {
+      const drained = []
+      for await (const chunk of req) {
+        drained.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk))
+      }
+      const raw = Buffer.concat(drained)
+      const replicateBody = new PassThrough()
+      const on = replicateBody.on.bind(replicateBody)
+      const originalOn = req.on.bind(req)
+      req.read = replicateBody.read.bind(replicateBody)
+      req.on = req.addListener = (name, cb) => (name === 'data' || name === 'end' ? on(name, cb) : originalOn(name, cb))
+      replicateBody.write(raw)
+      replicateBody.end()
+    }
+    await handler(req, res)
+  })
+
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+  try {
+    const address = server.address()
+    assert.ok(address && typeof address === 'object')
+    return await new Promise((resolve, reject) => {
+      const req = httpRequest({
+        hostname: '127.0.0.1',
+        port: address.port,
+        path,
+        method,
+        headers,
+      }, (res) => {
+        const chunks = []
+        res.on('data', (chunk) => chunks.push(chunk))
+        res.on('end', () => {
+          const text = Buffer.concat(chunks).toString('utf8')
+          resolve({
+            status: res.statusCode,
+            headers: res.headers,
+            text,
+            json: () => JSON.parse(text),
+          })
+        })
+      })
+      req.on('error', reject)
+      if (body !== undefined) req.write(body)
+      req.end()
+    })
+  } finally {
+    await new Promise((resolve) => server.close(resolve))
+  }
+}
 
 after(async () => {
   await moduleLoader.close()
@@ -48,12 +107,21 @@ function request({ fullName = '  Amara   O’Neill  ', email = '  AMARA@example.
   })
 }
 
-test('Vercel fetch handler sends the configured, personalised email and returns a generic acceptance', async () => {
+test('Vercel Node handler sends the configured, personalised email and returns a generic acceptance', async () => {
   providerCalls.length = 0
-  assert.equal(typeof vercelBrochureFunction.fetch, 'function')
-  const response = await vercelBrochureFunction.fetch(request({ extra: { brochureUrl: 'https://attacker.invalid/unrelated.pdf' } }))
+  assert.equal(typeof brochureRequestHandler, 'function')
+  const response = await invokeNodeHandler(brochureRequestHandler, {
+    headers: { Origin: 'http://localhost:5173', 'Content-Type': 'application/json', 'X-Real-IP': '198.51.100.10' },
+    body: JSON.stringify({
+      fullName: '  Amara   O’Neill  ',
+      email: '  AMARA@example.com  ',
+      website: '',
+      requestId: crypto.randomUUID(),
+      brochureUrl: 'https://attacker.invalid/unrelated.pdf',
+    }),
+  })
   assert.equal(response.status, 200)
-  assert.deepEqual(await response.json(), { ok: true })
+  assert.deepEqual(response.json(), { ok: true })
   assert.equal(providerCalls.length, 1)
 
   const [{ url, options }] = providerCalls
@@ -71,12 +139,50 @@ test('Vercel fetch handler sends the configured, personalised email and returns 
   assert.match(options.headers['Idempotency-Key'], /^serenova-brochure\//)
 })
 
+test('Vercel Node handler reads JSON bodies even after @vercel/node restoreBody drains the stream', async () => {
+  providerCalls.length = 0
+  const response = await invokeNodeHandler(brochureRequestHandler, {
+    simulateVercelHelpers: true,
+    headers: { Origin: 'http://localhost:5173', 'Content-Type': 'application/json', 'X-Real-IP': '198.51.100.24' },
+    body: JSON.stringify({
+      fullName: 'Amara O’Neill',
+      email: 'amara@example.com',
+      website: '',
+      requestId: crypto.randomUUID(),
+    }),
+  })
+  assert.equal(response.status, 200)
+  assert.deepEqual(response.json(), { ok: true })
+  assert.equal(providerCalls.length, 1)
+
+  const oversized = await invokeNodeHandler(brochureRequestHandler, {
+    simulateVercelHelpers: true,
+    headers: { Origin: 'http://localhost:5173', 'Content-Type': 'application/json', 'Transfer-Encoding': 'chunked', 'X-Real-IP': '198.51.100.25' },
+    body: JSON.stringify({
+      fullName: 'A'.repeat(5000),
+      email: 'amara@example.com',
+      website: '',
+      requestId: crypto.randomUUID(),
+    }),
+  })
+  assert.equal(oversized.status, 413)
+  assert.deepEqual(oversized.json(), { ok: false, error: 'request_too_large' })
+
+  const unsupportedMethod = await invokeNodeHandler(brochureRequestHandler, {
+    simulateVercelHelpers: true,
+    method: 'GET',
+  })
+  assert.equal(unsupportedMethod.status, 405)
+  assert.equal(unsupportedMethod.headers.allow, 'POST')
+  assert.deepEqual(unsupportedMethod.json(), { ok: false, error: 'method_not_allowed' })
+})
+
 test('includes the configured live Serenova brochure URL in the email', async () => {
   const previousUrl = process.env.SERENOVA_BROCHURE_URL
   process.env.SERENOVA_BROCHURE_URL = 'https://www.productspalace.com/assets/Serenova/serenova-brochure.pdf'
   providerCalls.length = 0
   try {
-    const response = await vercelBrochureFunction.fetch(request({ ip: '198.51.100.22' }))
+    const response = await handleBrochureRequest(request({ ip: '198.51.100.22' }))
     assert.equal(response.status, 200)
     const payload = JSON.parse(providerCalls[0].options.body)
     assert.match(payload.html, /https:\/\/www\.productspalace\.com\/assets\/Serenova\/serenova-brochure\.pdf/)
@@ -92,7 +198,7 @@ test('sends successfully when the optional reply-to setting is absent', async ()
   delete process.env.BROCHURE_REPLY_TO
   providerCalls.length = 0
   try {
-    const response = await vercelBrochureFunction.fetch(request({ ip: '198.51.100.23' }))
+    const response = await handleBrochureRequest(request({ ip: '198.51.100.23' }))
     assert.equal(response.status, 200)
     const payload = JSON.parse(providerCalls[0].options.body)
     assert.equal('reply_to' in payload, false)
@@ -187,14 +293,56 @@ test('limits requests from one address', async () => {
   assert.equal(providerCalls.length, 5)
 })
 
-test('returns no provider details when Resend rejects a request', async () => {
+test('returns no provider details when Resend rejects a request and logs only sanitised diagnostics', async () => {
   const originalConsoleError = console.error
-  console.error = () => {}
-  globalThis.fetch = async () => new Response(JSON.stringify({ message: 'private provider diagnostic' }), { status: 401 })
+  const logged = []
+  console.error = (...args) => { logged.push(args) }
+  globalThis.fetch = async () => new Response(
+    JSON.stringify({
+      name: 'validation_error',
+      message: 'API key re_secret_12345678 rejected send to amara@example.com',
+      extra: 'do-not-log-raw-response',
+    }),
+    { status: 401 },
+  )
   try {
     const response = await handleBrochureRequest(request({ ip: '198.51.100.16' }))
     assert.equal(response.status, 502)
     assert.deepEqual(await response.json(), { ok: false, error: 'email_provider_error' })
+    assert.equal(logged.length, 1)
+    const serialized = JSON.stringify(logged[0])
+    assert.match(serialized, /resend_rejection/)
+    assert.match(serialized, /401/)
+    assert.match(serialized, /validation_error/)
+    assert.doesNotMatch(serialized, /re_secret_12345678/)
+    assert.doesNotMatch(serialized, /amara@example\.com/i)
+    assert.doesNotMatch(serialized, /do-not-log-raw-response/)
+  } finally {
+    console.error = originalConsoleError
+    globalThis.fetch = async (url, options) => {
+      providerCalls.push({ url: String(url), options })
+      return new Response(JSON.stringify({ id: 'email_test_only' }), { status: 200, headers: { 'Content-Type': 'application/json' } })
+    }
+  }
+})
+
+test('distinguishes Resend network timeouts in diagnostic logs', async () => {
+  const originalConsoleError = console.error
+  const logged = []
+  console.error = (...args) => { logged.push(args) }
+  globalThis.fetch = async () => {
+    const timeoutError = new Error('The operation timed out')
+    timeoutError.name = 'TimeoutError'
+    throw timeoutError
+  }
+  try {
+    const response = await handleBrochureRequest(request({ ip: '198.51.100.26' }))
+    assert.equal(response.status, 502)
+    assert.deepEqual(await response.json(), { ok: false, error: 'email_provider_error' })
+    assert.equal(logged.length, 1)
+    const serialized = JSON.stringify(logged[0])
+    assert.match(serialized, /resend_timeout/)
+    assert.match(serialized, /TimeoutError/)
   } finally {
     console.error = originalConsoleError
     globalThis.fetch = async (url, options) => {

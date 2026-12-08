@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { renderSerenovaBrochureEmail } from '../src/emails/SerenovaBrochureEmail'
-import { normalizeEmail, normalizeFullName, validateBrochureValues } from '../src/lib/brochure'
+import { renderSerenovaBrochureEmail } from '../src/emails/SerenovaBrochureEmail.js'
+import { normalizeEmail, normalizeFullName, validateBrochureValues } from '../src/lib/brochure.js'
 
 const RESEND_EMAILS_URL = 'https://api.resend.com/emails'
 const MAX_BODY_BYTES = 4096
@@ -8,9 +8,87 @@ const RATE_WINDOW_MS = 15 * 60 * 1000
 const RATE_LIMIT = 5
 const SEND_TIMEOUT_MS = 10_000
 
-// Vercel's Node.js function adapter must not parse the request before this
-// handler applies its smaller, explicit raw-body limit.
+// Kept for adapters that honour it; standalone @vercel/node still enables its
+// request helpers by default, so readNodeRequestBody uses data/end listeners
+// that work with both raw streams and Vercel's restoreBody wrapper.
 export const config = { api: { bodyParser: false } }
+
+type HandlerStage =
+  | 'read_body'
+  | 'construct_request'
+  | 'handle_request'
+  | 'send_response'
+  | 'process_request'
+  | 'resend_config'
+  | 'resend_rejection'
+  | 'resend_invalid_response'
+  | 'resend_timeout'
+  | 'resend_network_error'
+
+function sanitizeLogText(value: string, maxLength = 200) {
+  const sanitized = value
+    .replace(/\bBearer\s+\S+/gi, 'Bearer [redacted]')
+    .replace(/\bre_[a-zA-Z0-9_-]{8,}\b/g, '[redacted-key]')
+    .replace(/[^\s@<>,"']+@[^\s@<>,"']+/g, '[redacted-email]')
+    .replace(/[\r\n\t]+/g, ' ')
+    .trim()
+  return sanitized.length > maxLength ? `${sanitized.slice(0, maxLength)}...` : sanitized
+}
+
+function safeStackFrames(error: unknown) {
+  if (!(error instanceof Error) || typeof error.stack !== 'string') return undefined
+  const frames = error.stack
+    .split('\n')
+    .slice(1)
+    .map((line) => line.trim())
+    .filter((line) => line.startsWith('at '))
+    .slice(0, 6)
+    .map((line) => sanitizeLogText(line, 180))
+  return frames.length > 0 ? frames : undefined
+}
+
+function errorCode(error: unknown): string | undefined {
+  if (typeof error !== 'object' || error === null) return undefined
+  if ('code' in error && typeof error.code === 'string') return sanitizeLogText(error.code, 64)
+  if ('cause' in error && typeof error.cause === 'object' && error.cause !== null && 'code' in error.cause && typeof error.cause.code === 'string') {
+    return sanitizeLogText(error.cause.code, 64)
+  }
+  return undefined
+}
+
+function logDiagnosticError(stage: HandlerStage, error: unknown, details: Record<string, unknown> = {}) {
+  const entry: Record<string, unknown> = {
+    stage,
+    errorName: error instanceof Error ? error.name : typeof error,
+    message: error instanceof Error ? sanitizeLogText(error.message) : sanitizeLogText(String(error)),
+    ...details,
+  }
+  const code = errorCode(error)
+  if (code) entry.code = code
+  const stack = safeStackFrames(error)
+  if (stack) entry.stack = stack
+  console.error('Brochure request diagnostic error.', entry)
+}
+
+async function extractSafeProviderError(response: Response) {
+  try {
+    const raw = await response.text()
+    if (!raw) return {}
+    const parsed: unknown = JSON.parse(raw)
+    if (typeof parsed !== 'object' || parsed === null) return {}
+    const record = parsed as Record<string, unknown>
+    const result: Record<string, unknown> = {}
+    if (typeof record.name === 'string' && record.name.trim()) {
+      result.providerErrorName = sanitizeLogText(record.name, 64)
+    }
+    if (typeof record.message === 'string' && record.message.trim()) {
+      result.providerErrorMessage = sanitizeLogText(record.message, 160)
+    }
+    return result
+  } catch {
+    return {}
+  }
+}
 
 type RateBucket = { count: number; resetAt: number }
 const rateBuckets = new Map<string, RateBucket>()
@@ -93,8 +171,8 @@ function consumeRateLimit(key: string, now = Date.now()) {
 export async function handleBrochureRequest(request: Request) {
   try {
     return await processBrochureRequest(request)
-  } catch {
-    console.error('Brochure request failed unexpectedly.')
+  } catch (error) {
+    logDiagnosticError('process_request', error)
     return json(500, { ok: false, error: 'internal_error' })
   }
 }
@@ -174,7 +252,10 @@ async function processBrochureRequest(request: Request) {
       !brochureUrl && 'SERENOVA_BROCHURE_URL',
       replyToConfig && !replyTo && 'BROCHURE_REPLY_TO',
     ].filter((name): name is string => Boolean(name))
-    console.error('Brochure request email configuration is incomplete or invalid.', { settings: invalidSettings })
+    console.error('Brochure request email configuration is incomplete or invalid.', {
+      stage: 'resend_config',
+      settings: invalidSettings,
+    })
     return json(503, { ok: false, error: 'not_configured' })
   }
 
@@ -201,48 +282,90 @@ async function processBrochureRequest(request: Request) {
     })
 
     if (!providerResponse.ok) {
-      console.error(`Resend brochure request failed (HTTP ${providerResponse.status}).`)
+      const providerDetails = await extractSafeProviderError(providerResponse)
+      console.error('Resend brochure request rejected.', {
+        stage: 'resend_rejection',
+        providerStatus: providerResponse.status,
+        ...providerDetails,
+      })
       return json(502, { ok: false, error: 'email_provider_error' })
     }
 
     let providerResult: unknown
     try {
       providerResult = await providerResponse.json()
-    } catch {
+    } catch (error) {
+      logDiagnosticError('resend_invalid_response', error, {
+        providerStatus: providerResponse.status,
+        reason: 'invalid_json',
+      })
       return json(502, { ok: false, error: 'email_provider_error' })
     }
     if (typeof providerResult !== 'object' || providerResult === null || !('id' in providerResult) || typeof providerResult.id !== 'string') {
+      console.error('Resend brochure request returned an unexpected confirmation payload.', {
+        stage: 'resend_invalid_response',
+        providerStatus: providerResponse.status,
+        reason: 'missing_id',
+      })
       return json(502, { ok: false, error: 'email_provider_error' })
     }
 
     return json(200, { ok: true })
-  } catch {
-    console.error('Resend brochure request failed before confirmation.')
+  } catch (error) {
+    const isTimeout = error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError')
+    if (isTimeout) {
+      logDiagnosticError('resend_timeout', error, { timeoutMs: SEND_TIMEOUT_MS })
+    } else {
+      logDiagnosticError('resend_network_error', error)
+    }
     return json(502, { ok: false, error: 'email_provider_error' })
   }
 }
 
-async function readNodeRequestBody(request: IncomingMessage) {
-  const chunks: Buffer[] = []
-  let receivedBytes = 0
-  const captureLimit = MAX_BODY_BYTES + 1
+function readNodeRequestBody(request: IncomingMessage): Promise<Buffer> {
+  // Use data/end listeners instead of for-await because @vercel/node's
+  // addHelpers/restoreBody patches req.on('data'|'end') and req.read, not
+  // Symbol.asyncIterator, after draining IncomingMessage.
+  return new Promise((resolve, reject) => {
+    const chunks: Buffer[] = []
+    let receivedBytes = 0
+    const captureLimit = MAX_BODY_BYTES + 1
+    let settled = false
 
-  for await (const chunk of request) {
-    const bytes = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)
-    const bytesToCapture = Math.max(0, Math.min(bytes.byteLength, captureLimit - receivedBytes))
-    if (bytesToCapture > 0) chunks.push(bytes.subarray(0, bytesToCapture))
-    receivedBytes += bytes.byteLength
-  }
+    const finish = (callback: () => void) => {
+      if (settled) return
+      settled = true
+      callback()
+    }
 
-  // One byte beyond the configured limit is enough for the Web handler to
-  // reject the body, while keeping memory use bounded for chunked requests.
-  return Buffer.concat(chunks)
+    request.on('data', (chunk: Buffer | string) => {
+      if (settled) return
+      const bytes = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)
+      const bytesToCapture = Math.max(0, Math.min(bytes.byteLength, captureLimit - receivedBytes))
+      if (bytesToCapture > 0) chunks.push(bytes.subarray(0, bytesToCapture))
+      receivedBytes += bytes.byteLength
+    })
+
+    request.on('end', () => {
+      // One byte beyond the configured limit is enough for the Web handler to
+      // reject the body, while keeping memory use bounded for chunked requests.
+      finish(() => resolve(Buffer.concat(chunks)))
+    })
+
+    request.on('error', (error) => {
+      finish(() => reject(error))
+    })
+
+    request.on('aborted', () => {
+      finish(() => reject(new Error('Request stream aborted.')))
+    })
+  })
 }
 
 function requestHeaders(request: IncomingMessage) {
   const headers = new Headers()
   for (const [name, value] of Object.entries(request.headers)) {
-    if (value === undefined) continue
+    if (value === undefined || name.startsWith(':')) continue
     headers.set(name, Array.isArray(value) ? value.join(', ') : value)
   }
   return headers
@@ -255,38 +378,53 @@ async function sendNodeResponse(response: Response, outgoing: ServerResponse) {
 }
 
 function sendSafeJson(outgoing: ServerResponse, status: number, body: Record<string, unknown>) {
-  outgoing.statusCode = status
-  outgoing.setHeader('Content-Type', 'application/json; charset=utf-8')
-  outgoing.setHeader('Cache-Control', 'no-store')
+  if (outgoing.writableEnded) return
+  if (!outgoing.headersSent) {
+    outgoing.statusCode = status
+    outgoing.setHeader('Content-Type', 'application/json; charset=utf-8')
+    outgoing.setHeader('Cache-Control', 'no-store')
+  }
   outgoing.end(JSON.stringify(body))
 }
 
 /** Vercel Node.js serverless function entry point. */
 export default async function brochureRequestHandler(request: IncomingMessage, outgoing: ServerResponse) {
-  const method = request.method ?? 'GET'
-  const declaredLength = Number(request.headers['content-length'] ?? 0)
-  let body: Buffer
+  let stage: HandlerStage = 'read_body'
   try {
-    body = method !== 'POST' || declaredLength > MAX_BODY_BYTES
-      ? Buffer.alloc(0)
-      : await readNodeRequestBody(request)
-  } catch {
-    sendSafeJson(outgoing, 400, { ok: false, error: 'invalid_request' })
-    return
-  }
-
-  let webRequest: Request
-  try {
-    const init: RequestInit = { method, headers: requestHeaders(request) }
-    if (method !== 'GET' && method !== 'HEAD' && body.byteLength > 0) {
-      init.body = new Uint8Array(body)
+    const method = request.method ?? 'GET'
+    const declaredLength = Number(request.headers['content-length'] ?? 0)
+    let body: Buffer
+    try {
+      body = method !== 'POST' || declaredLength > MAX_BODY_BYTES
+        ? Buffer.alloc(0)
+        : await readNodeRequestBody(request)
+    } catch (error) {
+      logDiagnosticError('read_body', error)
+      sendSafeJson(outgoing, 400, { ok: false, error: 'invalid_request' })
+      return
     }
-    webRequest = new Request(new URL(request.url ?? '/', 'http://localhost'), init)
-  } catch {
-    sendSafeJson(outgoing, 400, { ok: false, error: 'invalid_request' })
-    return
-  }
 
-  const response = await handleBrochureRequest(webRequest)
-  await sendNodeResponse(response, outgoing)
+    stage = 'construct_request'
+    let webRequest: Request
+    try {
+      const init: RequestInit = { method, headers: requestHeaders(request) }
+      if (method !== 'GET' && method !== 'HEAD' && body.byteLength > 0) {
+        init.body = new Uint8Array(body)
+      }
+      webRequest = new Request(new URL(request.url ?? '/', 'http://localhost'), init)
+    } catch (error) {
+      logDiagnosticError('construct_request', error)
+      sendSafeJson(outgoing, 400, { ok: false, error: 'invalid_request' })
+      return
+    }
+
+    stage = 'handle_request'
+    const response = await handleBrochureRequest(webRequest)
+
+    stage = 'send_response'
+    await sendNodeResponse(response, outgoing)
+  } catch (error) {
+    logDiagnosticError(stage, error)
+    sendSafeJson(outgoing, 500, { ok: false, error: 'internal_error' })
+  }
 }
