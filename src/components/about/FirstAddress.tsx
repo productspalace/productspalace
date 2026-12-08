@@ -5,10 +5,9 @@ import { Icon } from '../ui/Icon'
 import { Highlight, SectionHeading } from '../ui/SectionHeading'
 
 /**
- * Our first address: the planned pilot development. A text / image split in the
+ * Our first address: the pilot development. A text / image split in the
  * reference's proportions (image 718 × 600 on the right from 1200px), then each
- * planned feature paired with the life it is meant to support. The image carries
- * a "Planned" chip and an "illustrative" caption so nothing reads as built.
+ * feature paired with the life it is meant to support.
  */
 export function FirstAddress() {
   const [before, word] = firstAddress.title
@@ -27,10 +26,6 @@ export function FirstAddress() {
               }
             />
             <div data-reveal="up" style={revealDelay(400)}>
-              <p className="mt-7 inline-flex items-center gap-3 rounded-full border border-line-strong bg-white px-4 py-2 text-[0.75rem] font-semibold tracking-[0.14em] text-fg uppercase">
-                <span aria-hidden="true" className="size-[7px] animate-gold-pulse rounded-full bg-accent" />
-                {firstAddress.status}
-              </p>
               <div className="mt-7 max-w-[30.125rem] space-y-6 leading-[1.62] text-fg-muted">
                 {firstAddress.paragraphs.map((p) => (
                   <p key={p.slice(0, 24)}>{p}</p>

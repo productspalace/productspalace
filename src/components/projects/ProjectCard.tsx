@@ -14,7 +14,7 @@ function cardFacts(project: Project): ProjectFact[] {
     project.residenceSummary ? { label: labels.residences, value: project.residenceSummary } : undefined,
     project.location ? { label: labels.location, value: project.location.label } : undefined,
     project.type ? { label: labels.type, value: project.type } : undefined,
-    { label: labels.status, value: project.statusLabel },
+    project.statusLabel ? { label: labels.status, value: project.statusLabel } : undefined,
   ]
   return facts.filter((f): f is ProjectFact => Boolean(f))
 }
@@ -56,10 +56,12 @@ export function ProjectCard({
             {project.name}
           </a>
         </Heading>
-        <p className="mt-2 flex items-center gap-2 text-sm font-semibold text-fg-muted">
-          <Icon name="pin" size={16} aria-hidden="true" className="text-accent" />
-          {project.location?.label ?? project.statusLabel}
-        </p>
+        {(project.location?.label ?? project.statusLabel ?? project.type) && (
+          <p className="mt-2 flex items-center gap-2 text-sm font-semibold text-fg-muted">
+            <Icon name="pin" size={16} aria-hidden="true" className="text-accent" />
+            {project.location?.label ?? project.statusLabel ?? project.type}
+          </p>
+        )}
       </article>
     )
   }
@@ -79,8 +81,8 @@ export function ProjectCard({
 
       <div className="relative flex flex-col justify-between gap-10 px-6 py-8 md:px-10 md:py-11 xl:px-14 xl:py-14">
         <div>
-          <ImageLabel className="w-fit">{project.statusLabel}</ImageLabel>
-          <Heading className="mt-8 font-display text-[clamp(2.75rem,2rem+3vw,4.5rem)] leading-none font-light tracking-[-0.02em] text-fg">
+          {project.statusLabel && <ImageLabel className="w-fit">{project.statusLabel}</ImageLabel>}
+          <Heading className={`${project.statusLabel ? 'mt-8 ' : ''}font-display text-[clamp(2.75rem,2rem+3vw,4.5rem)] leading-none font-light tracking-[-0.02em] text-fg`}>
             <a href={href} className="transition-colors duration-300 hover:text-accent-ink">
               {project.name}
             </a>

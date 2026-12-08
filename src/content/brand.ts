@@ -30,7 +30,7 @@ export const promises: BrandPromise[] = [
   },
   {
     title: 'Quiet you can hear',
-    text: 'Homes planned for stillness, so rest, focus and conversation come easily.',
+    text: 'Homes designed for stillness, so rest, focus and conversation come easily.',
   },
   {
     title: 'Neighbours you would choose',

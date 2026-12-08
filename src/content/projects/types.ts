@@ -12,14 +12,14 @@
  */
 import type { ImageAsset } from '../assets.ts'
 
-/** Where a development stands. Only `planned` is in use today. */
-export type ProjectStatus = 'planned' | 'in-development' | 'available' | 'completed'
+/** Where a development stands, when a status is displayed. */
+export type ProjectStatus = 'in-development' | 'available' | 'completed'
 
 /** A short fact: the hero's fact bar, the summary card. */
 export type ProjectFact = {
   label: string
   value: string
-  /** Supporting line under the value (e.g. "Planned"). */
+  /** Optional supporting line under the value. */
   note?: string
 }
 
@@ -30,7 +30,7 @@ export type Residence = {
   /** Short tab label, e.g. "2 bedrooms". */
   shortName: string
   bedrooms: number
-  /** The season of life it is planned around (brand story households). */
+  /** The season of life it is designed around (brand story households). */
   season: string
   headline: string
   text: string
@@ -48,7 +48,7 @@ export type Residence = {
   floorPlan?: ImageAsset
 }
 
-/** A planned (or completed) amenity, written as the life it makes possible. */
+/** An amenity, written as the life it makes possible. */
 export type Amenity = {
   id: string
   /** The plain fact: "A padel court". */
@@ -84,9 +84,10 @@ export type Project = {
   published: boolean
   /** Shown on the homepage feature. The first published featured project is used. */
   featured?: boolean
-  status: ProjectStatus
-  /** Human wording for the status, e.g. "Planned". */
-  statusLabel: string
+  /** Optional development status; omit when no status badge or row should be shown. */
+  status?: ProjectStatus
+  /** Optional human wording for the status. */
+  statusLabel?: string
   /** e.g. "Residential community". */
   type?: string
   /** Leave undefined until confirmed. Nothing location-related renders without it. */

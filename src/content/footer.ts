@@ -13,22 +13,35 @@ import { anchors, contact, followLabel, getInTouch, homeSection, projectRoute, r
 const isConfirmed = (href: string) => href !== '' && href !== '#'
 
 export const footer = {
-  /** Two-panel band above the columns (reference: "Follow Us" | "Let's Talk"). */
+  /** Pre-footer contact band above the dark footer columns (`#contact`). */
   band: {
-    follow: {
-      title: followLabel,
+    contact: {
+      kicker: 'Contact',
+      title: 'Reach Products Palace',
+      intro: 'Questions about Serenova, upcoming residences or a private conversation — we are always glad to hear from you.',
+      labels: {
+        location: 'Location',
+        email: 'Email',
+        phone: 'Telephone',
+        enquiries: 'Enquiries',
+        follow: followLabel,
+      },
+      enquiriesFallback: {
+        value: 'Direct private enquiry',
+        action: 'Send a message',
+      },
+      addresses: contact.addresses,
+      email: contact.email,
+      phone: contact.phone,
       socials: socials.filter((s) => isConfirmed(s.href)),
     },
-    /** Fills the follow panel until at least one social profile is confirmed in site.ts. */
-    followFallback: {
-      title: 'Our first address',
-      cta: { label: `Discover ${featuredProject.name}`, href: projectRoute(featuredProject.slug) } satisfies Link,
-    },
-    /** `#contact`. Its button opens the shared enquiry dialog (src/components/enquiry/). */
+    /** Companion enquiry panel; its button opens the shared enquiry dialog (src/components/enquiry/). */
     register: {
+      kicker: 'Private enquiry',
       title: 'Let’s talk about home',
+      text: 'Tell us a little about the life you’re building. We’ll share Serenova’s details and future releases as they are confirmed.',
       button: getInTouch.label,
-      note: 'Be among the first to hear as the details of our first address are shared. Only what matters, and only when there is something worth saying.',
+      note: 'Only what matters, and only when there is something worth saying.',
     },
   },
 

@@ -9,9 +9,8 @@
  * explains why the brand wants to make that life possible. Do not repeat homepage
  * copy here word for word.
  *
- * The pilot development is PLANNED: describe it with "will" / "planned", never as
- * built, open or occupied. The purpose and vision statements are PROPOSED wording
- * derived from the brand story, not approved corporate statements.
+ * The purpose and vision statements are PROPOSED wording derived from the brand
+ * story, not approved corporate statements.
  */
 import { aboutImages, aboutPeopleImages, serenovaImages, type ImageAsset } from './assets'
 import { brand } from './brand'
@@ -34,7 +33,7 @@ export const aboutAnchors = {
 export const aboutMeta = {
   title: `About ${brand.name} | ${brand.tagline}`,
   description:
-    'Why Products Palace exists: homes planned around peace, privacy, safety and unhurried time with the people you love. Our story, our idea of luxury, the lives we design around and our first address.',
+    'Why Products Palace exists: homes designed around peace, privacy, safety and unhurried time with the people you love. Our story, our idea of luxury, the lives we design around and our first address.',
   ogTitle: 'About Products Palace | Home should give something back.',
   ogDescription:
     'We believe a home should give back what a demanding life takes: peace, privacy and time with the people you love. Luxury, for a purpose.',
@@ -110,15 +109,15 @@ export type Household = {
   /** The season of life, shown as a small label. */
   season: string
   text: string
-  /** The planned home that suits this household, from the brand story. Omitted when the story ties none. */
+  /** The home that suits this household, from the brand story. Omitted when the story ties none. */
   home?: string
   image: ImageAsset
 }
 
 export const theLives = {
   title: 'The Lives We Design Around',
-  intro: 'Every home we plan begins with a person and a season of life. These are the people we picture when we sit down to draw.',
-  homeLabel: 'Planned for them',
+  intro: 'Every home we design begins with a person and a season of life. These are the people we picture when we sit down to draw.',
+  homeLabel: 'Designed for them',
   households: [
     {
       person: 'The one who is building',
@@ -163,12 +162,12 @@ export const ourPromise = {
     {
       principle: 'Safety',
       title: 'Rest without one ear on the gate.',
-      text: 'A secure, managed community, planned so you can stop checking the locks twice and children can simply be children.',
+      text: 'A secure, managed community, designed so you can stop checking the locks twice and children can simply be children.',
     },
     {
       principle: 'Quietness',
       title: 'Stillness, by design.',
-      text: 'Homes planned for calm, so rest comes easily, conversations are unhurried and focus doesn’t have to be fought for.',
+      text: 'Homes designed for calm, so rest comes easily, conversations are unhurried and focus doesn’t have to be fought for.',
     },
     {
       principle: 'Community',
@@ -195,15 +194,14 @@ export const ourPromise = {
 export const firstAddress = {
   kicker: 'Our first address',
   title: ['Every Promise Needs a ', 'First Proof'] as const,
-  status: 'Planned pilot development',
   paragraphs: [
     `${featuredProject.name}, our pilot development, is where everything on this page is meant to become something you can walk through and live in. It will bring every household in this story together behind one gate.`,
-    'It is still being planned. We’ll share the location, the homes in full and the timeline once they are confirmed. For now, this is what we are planning, and why.',
+    'We’ll share the location, the homes in full and the timeline once they are confirmed. For now, this is what we are shaping, and why.',
   ],
-  imageLabel: 'Planned',
+  imageLabel: featuredProject.name,
   imageCaption: `${featuredProject.name}. Design visualisation, not a photograph.`,
   image: serenovaImages.facade,
-  /** Each planned feature, paired with the life it is meant to support. All from the brand story. */
+  /** Each feature, paired with the life it is meant to support. All from the brand story. */
   features: [
     { feature: 'Two, three and four-bedroom maisonettes', purpose: 'A home for each season of life, from a first home together to a house full of generations.' },
     { feature: 'Boys’ quarters with every home', purpose: 'Room for the help you rely on, without giving up your privacy.' },

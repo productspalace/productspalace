@@ -21,7 +21,7 @@ export const projectsAnchors = {
 export const projectsMeta = {
   title: `Our Projects | ${brand.name}`,
   description:
-    'Products Palace projects: homes planned around peace, privacy and unhurried time with the people you love. Discover Serenova.',
+    'Products Palace projects: homes designed around peace, privacy and unhurried time with the people you love. Discover Serenova.',
 }
 
 export const projectsHero = {
@@ -51,8 +51,8 @@ export const projectsPortfolio = {
   title: publishedProjects.length > 1 ? 'Our Projects' : 'Featured Project',
   intro:
     publishedProjects.length > 1
-      ? 'Each one planned around the lives of the people who will call it home.'
-      : 'Planned around the lives of the people who will call it home.',
+      ? 'Each one designed around the lives of the people who will call it home.'
+      : 'Designed around the lives of the people who will call it home.',
   labels: {
     residences: 'Residences',
     location: 'Location',

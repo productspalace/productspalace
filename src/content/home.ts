@@ -6,9 +6,7 @@
  * Source of truth: "Products Palace Brand Story". Voice rules: docs/brand-voice.md.
  * Section-by-section intent: docs/homepage-content.md.
  *
- * The pilot development is PLANNED. Describe its homes and amenities as planned
- * ("will", "planned"), never as finished or operational. Values marked
- * PLACEHOLDER must be confirmed by the business before launch.
+ * Values marked PLACEHOLDER must be confirmed by the business before launch.
  */
 import { brand, promises } from './brand'
 import { peopleImages, promiseImages, type ImageAsset } from './assets'
@@ -25,12 +23,12 @@ const to = onThisPage
 export const hero = {
   eyebrow: brand.tagline,
   title: 'A home for the life you’re working towards.',
-  text: 'Homes planned for peace at the end of the day, privacy to grow, and unhurried time with the people you love.',
+  text: 'Homes designed for peace at the end of the day, privacy to grow, and unhurried time with the people you love.',
   cta: getInTouch,
   secondary: { label: 'Who we build for', href: to(anchors.people) },
   /** Facts about the featured project (Serenova), all from the brand story. Desktop bar at the foot of the hero. */
   highlights: {
-    caption: ['Planned for', featuredProject.name] as const,
+    caption: ['Life at', featuredProject.name] as const,
     items: [
       { value: '2 · 3 · 4', label: 'Bedroom maisonettes' },
       { value: 'Boys’ quarters', label: 'With every home' },
@@ -200,7 +198,7 @@ export const firstAddress = {
   project: featuredProject,
   imageLabel: featuredProject.name,
   panelLabel: 'Featured project',
-  detailLabels: { residences: 'Residences', status: 'Status' },
+  detailLabels: { residences: 'Residences', status: 'Status', type: 'Community' },
   cta: { label: `Explore ${featuredProject.name}`, href: projectRoute(featuredProject.slug) } satisfies Link,
   previewsLabel: `More of ${featuredProject.name}`,
 }

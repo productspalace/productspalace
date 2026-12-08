@@ -1,14 +1,13 @@
 /**
- * Serenova: a planned residential community by Products Palace.
+ * Serenova: a residential community by Products Palace.
  *
  * Positioning: Serenova is the subject of its own story. Write about the place and the
- * life it is planned for, never about its position in the Products Palace portfolio
+ * life it is designed for, never about its position in the Products Palace portfolio
  * (no "first address", "pilot", "inaugural", "where our story begins").
  *
  * Confirmed (brand story + project brief): the name; two, three and four-bedroom
  * maisonettes; individual boys' quarters; a padel court; a children's play area;
- * generous parking; a secure, managed community. All of it is PLANNED: write "will" or
- * "planned", never "is" or "offers" as though it were built.
+ * generous parking; a secure, managed community.
  *
  * Not confirmed, so deliberately absent (tracked in docs/serenova-content.md): location,
  * address, prices, payment plans, number of homes, availability, sizes, floor plans,
@@ -26,19 +25,17 @@ export const serenova: Project = {
   name: 'Serenova',
   published: true,
   featured: true,
-  status: 'planned',
-  statusLabel: 'Planned',
   type: 'Managed residential community',
   // PENDING: location. Leave undefined until confirmed; no location UI renders without it.
   location: undefined,
 
-  summary: 'Two, three and four-bedroom maisonettes, planned behind one gate.',
+  summary: 'Two, three and four-bedroom maisonettes behind one gate.',
   description:
-    'A thoughtfully planned residential community for quieter evenings, growing families, meaningful connections and the moments that make life feel complete.',
+    'A thoughtfully designed residential community for quieter evenings, growing families, meaningful connections and the moments that make life feel complete.',
   residenceSummary: 'Two, three and four-bedroom maisonettes',
   kicker: 'A residential experience by Products Palace',
   headline: 'Where life finds its balance.',
-  intro: 'Homes planned for quieter moments, meaningful connections and the freedom to live life on your own terms.',
+  intro: 'Homes designed for quieter moments, meaningful connections and the freedom to live life on your own terms.',
 
   images: {
     featured: img.entranceCorner,
@@ -66,13 +63,13 @@ export const serenova: Project = {
       img.dressing,
     ],
   },
-  imageNote: 'Design visualisations of the planned development. Final homes, finishes and landscaping may differ.',
+  imageNote: 'Design visualisations of the development. Final homes, finishes and landscaping may differ.',
 
   facts: [
     { value: '2 · 3 · 4', label: 'Bedroom maisonettes' },
     { value: 'Boys’ quarters', label: 'With every home' },
     { value: 'Padel court', label: 'And a play area' },
-    { value: 'Planned', label: 'Project status' },
+    { value: 'One gate', label: 'A managed community' },
   ],
 
   story: {
@@ -81,7 +78,7 @@ export const serenova: Project = {
     highlight: 'More Meaningfully',
     paragraphs: [
       'Serenova is envisioned around a simple understanding of what makes a home meaningful. Space to think, room to grow, moments to share, and the freedom to step away from the demands of the day whenever you need to.',
-      'Through carefully planned residences and shared spaces close to home, Serenova brings privacy, connection and everyday comfort into balance. It is being planned not simply around how you live today, but around the life you are becoming.',
+      'Through carefully designed residences and shared spaces close to home, Serenova brings privacy, connection and everyday comfort into balance. It is shaped not simply around how you live today, but around the life you are becoming.',
     ],
     image: img.entrancePortal,
     imageCaption: 'Arriving at Serenova. Design visualisation.',
@@ -96,8 +93,7 @@ export const serenova: Project = {
       { label: 'Project type', value: 'Managed residential community' },
       { label: 'Residences', value: 'Two, three and four-bedroom maisonettes' },
       { label: 'With every home', value: 'Individual boys’ quarters' },
-      { label: 'Planned amenities', value: 'Padel court, children’s play area, generous parking' },
-      { label: 'Status', value: 'Planned' },
+      { label: 'Amenities', value: 'Padel court, children’s play area, generous parking' },
     ],
     image: img.aerialStreet,
   },
@@ -105,7 +101,7 @@ export const serenova: Project = {
   residences: {
     kicker: 'The residences',
     title: 'Room for Every Chapter',
-    intro: 'Life evolves, and home should have room for that evolution. Serenova’s residences are planned around different seasons of life, from new beginnings to growing families and gatherings across generations.',
+    intro: 'Life evolves, and home should have room for that evolution. Serenova’s residences are designed around different seasons of life, from new beginnings to growing families and gatherings across generations.',
     imageNote: 'Interior design visualisation. Illustrative of the intended feel, not of a specific residence type.',
     note: 'Floor plans and sizes will be shared once they are confirmed.',
     items: [
@@ -149,7 +145,7 @@ export const serenova: Project = {
     kicker: 'Architecture and design',
     title: 'Considered Design. Meaningful Living.',
     intro:
-      'Architecture should do more than create beautiful spaces. At Serenova, it is planned to support the quiet rhythms of everyday life: room for rest, for focus, for connection, and for each person to be themselves.',
+      'Architecture should do more than create beautiful spaces. At Serenova, it is designed to support the quiet rhythms of everyday life: room for rest, for focus, for connection, and for each person to be themselves.',
     principles: [
       {
         title: 'Together, and apart',
@@ -165,7 +161,7 @@ export const serenova: Project = {
       },
       {
         title: 'Room for the whole family',
-        text: 'Four-bedroom homes and generous parking, planned for the seasons when parents come to stay and the house fills for a celebration.',
+        text: 'Four-bedroom homes and generous parking, made for the seasons when parents come to stay and the house fills for a celebration.',
       },
     ],
     image: img.corner,
@@ -176,7 +172,7 @@ export const serenova: Project = {
   lifestyle: {
     kicker: 'Life at Serenova',
     title: 'The Beauty of Everyday Living',
-    intro: 'The moments that make life meaningful are often the simplest. An unhurried morning, an afternoon outdoors, a conversation with a neighbour, an evening surrounded by family. Serenova’s planned amenities are there for moments like these.',
+    intro: 'The moments that make life meaningful are often the simplest. An unhurried morning, an afternoon outdoors, a conversation with a neighbour, an evening surrounded by family. Serenova’s amenities are created for moments like these.',
     amenities: [
       {
         id: 'padel',
@@ -206,7 +202,7 @@ export const serenova: Project = {
         id: 'boys-quarters',
         name: 'Individual boys’ quarters',
         headline: 'Support, with space for privacy.',
-        text: 'Each home is planned with its own boys’ quarters, so the help your household relies on can live close by, in a space of their own, while the main house stays yours.',
+        text: 'Each home includes its own boys’ quarters, so the help your household relies on can live close by, in a space of their own, while the main house stays yours.',
       },
     ],
     image: img.entranceDrive,
@@ -218,7 +214,7 @@ export const serenova: Project = {
   closing: {
     kicker: 'Make room for what matters',
     title: 'Your Life. Your Space. Your Serenova.',
-    text: 'Discover a place planned around the way you want to live, the people you want close and the moments you want more of. Get in touch and we’ll share Serenova’s details as they are confirmed.',
+    text: 'Discover a place designed around the way you want to live, the people you want close and the moments you want more of. Get in touch and we’ll share Serenova’s details as they are confirmed.',
     image: img.living,
   },
 
@@ -233,9 +229,9 @@ export const serenova: Project = {
   seo: {
     title: 'Serenova | Products Palace',
     description:
-      'Serenova by Products Palace: two, three and four-bedroom maisonettes, each with its own boys’ quarters, planned within a secure, managed residential community. Luxury, for a purpose.',
+      'Serenova by Products Palace: two, three and four-bedroom maisonettes, each with its own boys’ quarters, within a secure, managed residential community. Luxury, for a purpose.',
     ogTitle: 'Serenova by Products Palace | Where life finds its balance.',
-    ogDescription: 'Homes planned for quieter moments, meaningful connections and the freedom to live life on your own terms.',
+    ogDescription: 'Homes designed for quieter moments, meaningful connections and the freedom to live life on your own terms.',
     ogImage: '/assets/serenova/web/og-serenova.jpg',
   },
 }

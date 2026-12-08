@@ -11,7 +11,7 @@ import { SectionHeading } from '../ui/SectionHeading'
 const labels = projectLabels.residences
 
 /**
- * The residences: one tab per planned home size (WAI-ARIA tabs: arrow keys, Home and
+ * The residences: one tab per home size (WAI-ARIA tabs: arrow keys, Home and
  * End move between them). Not in the reference, which only lists bedroom counts; the
  * stage reuses the homepage showcase proportions (56 / 44 image + panel).
  *

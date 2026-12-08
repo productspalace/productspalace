@@ -7,73 +7,162 @@ import { Logo } from '../ui/Logo'
 
 /*
  * Layout reference: the Sujimoto Group footer (docs/footer-reference-audit.md).
- * A two-panel band (follow us | let's talk) sits above a dark block of four
- * columns and a copyright bar. Below 1024 px everything stacks.
+ * A two-panel contact band (contact details | private enquiry) sits above a dark
+ * block of four columns and a copyright bar. Below 1024 px everything stacks.
  */
 
-/* Band panels: 140 / 70 px padding on desktop (less below, where the panel note
-   sits, so the band keeps the reference's ~410 px height); 42 px when stacked. */
-const panel = 'px-gutter py-[2.625rem] text-center lg:px-[4.375rem] lg:pt-[8.75rem] lg:pb-[5.5rem]'
-const panelTitle = 'mt-5 font-display text-[1.875rem] leading-[1.1] font-normal'
+const bandPanel = 'flex flex-col justify-between px-gutter py-12 sm:py-16 lg:px-14 lg:py-20 xl:px-20 xl:py-24'
+const bandKicker = 'inline-flex items-center gap-3 font-sans text-[0.6875rem] font-semibold tracking-[0.26em] text-brass-400 uppercase'
+const bandTitle = 'mt-4 font-display text-[clamp(1.875rem,1.45rem+1.5vw,2.625rem)] leading-[1.1] font-light tracking-[-0.02em] text-white'
+const detailRow = 'flex items-start gap-4 border-t border-white/10 py-4 first:border-t-0 first:pt-0 last:pb-0'
+const detailIcon = 'mt-0.5 grid size-10 flex-none place-items-center border border-white/15 bg-white/[0.03] text-brass-400'
+const detailLabel = 'font-sans text-[0.6875rem] font-semibold tracking-[0.2em] text-white/60 uppercase'
+const detailValue = 'mt-1 text-[0.9375rem] leading-6 font-medium text-white/95'
+const detailLink = `${detailValue} inline-block transition-colors duration-300 hover:text-brass-400`
 /* Column titles and body: 14 px / 20 px. */
 const label = 'font-sans text-sm leading-5 font-medium tracking-[1px] text-white/95 uppercase'
 const columnTitle = `mb-7 ${label}`
 const columnText = 'text-sm leading-5 text-white/95'
 const columnLink = 'text-sm leading-5 text-white/80 transition-colors duration-300 hover:text-accent'
 
-function FollowPanel() {
-  const { follow, followFallback } = footer.band
+/** Left panel of the pre-footer contact band: confirmed contact details and channels. */
+function ContactPanel() {
+  const { contact } = footer.band
+  const hasDirectChannel = Boolean(contact.email || contact.phone)
 
   return (
-    <div className={`bg-ink-900 ${panel}`}>
-      {follow.socials.length > 0 ? (
-        <>
-          <h2 className={panelTitle}>{follow.title}</h2>
-          <ul className="mt-2.5 flex flex-wrap justify-center gap-2 [--icon-cutout:var(--color-ink-900)]">
-            {follow.socials.map((s) => (
-              <li key={s.id}>
-                <a
-                  href={s.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={s.label}
-                  className="grid size-11 place-items-center text-white/95 transition-colors duration-300 hover:text-accent"
-                >
-                  <Icon name={s.id} size={21} />
+    <div className={`bg-ink-900 lg:border-r lg:border-white/10 ${bandPanel}`}>
+      <div className="mx-auto w-full max-w-[31rem]">
+        <p className={bandKicker}>
+          <span aria-hidden="true" className="h-px w-6 bg-accent" />
+          {contact.kicker}
+        </p>
+        <h2 id="footer-contact-title" className={bandTitle}>
+          {contact.title}
+        </h2>
+        <span aria-hidden="true" className="mt-6 block h-[2px] w-12 bg-accent" />
+        <p className="mt-5 max-w-[28rem] text-sm leading-[1.8] text-white/75">{contact.intro}</p>
+
+        <address className="mt-8 border-t border-white/10 pt-5 not-italic">
+          {contact.addresses.length > 0 && (
+            <div className={detailRow}>
+              <span className={detailIcon} aria-hidden="true">
+                <Icon name="pin" size={17} />
+              </span>
+              <div>
+                <p className={detailLabel}>{contact.labels.location}</p>
+                {contact.addresses.map((address) => (
+                  <p key={address} className={detailValue}>
+                    {address}
+                  </p>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {contact.email && (
+            <div className={detailRow}>
+              <span className={detailIcon} aria-hidden="true">
+                <Icon name="mail" size={17} />
+              </span>
+              <div>
+                <p className={detailLabel}>{contact.labels.email}</p>
+                <a href={`mailto:${contact.email}`} className={detailLink}>
+                  {contact.email}
                 </a>
-              </li>
-            ))}
-          </ul>
-        </>
-      ) : (
-        <>
-          <h2 className={panelTitle}>{followFallback.title}</h2>
-          <a href={followFallback.cta.href} className="btn-pill mt-[1.875rem]">
-            {followFallback.cta.label}
-          </a>
-        </>
-      )}
+              </div>
+            </div>
+          )}
+
+          {contact.phone && (
+            <div className={detailRow}>
+              <span className={detailIcon} aria-hidden="true">
+                <Icon name="phone" size={17} />
+              </span>
+              <div>
+                <p className={detailLabel}>{contact.labels.phone}</p>
+                <a href={`tel:${contact.phone.replace(/[^\d+]/g, '')}`} className={detailLink}>
+                  {contact.phone}
+                </a>
+              </div>
+            </div>
+          )}
+
+          {!hasDirectChannel && (
+            <div className={detailRow}>
+              <span className={detailIcon} aria-hidden="true">
+                <Icon name="mail" size={17} />
+              </span>
+              <div>
+                <p className={detailLabel}>{contact.labels.enquiries}</p>
+                <p className={detailValue}>{contact.enquiriesFallback.value}</p>
+                <GetInTouchButton className="link-arrow mt-3 border-accent/80 pb-2 text-xs text-brass-400 transition-colors duration-300 hover:text-white">
+                  {contact.enquiriesFallback.action}
+                  <Icon name="arrow-right" size={16} />
+                </GetInTouchButton>
+              </div>
+            </div>
+          )}
+        </address>
+
+        {contact.socials.length > 0 && (
+          <div className="mt-7 border-t border-white/10 pt-6">
+            <p className={detailLabel}>{contact.labels.follow}</p>
+            <ul className="mt-3 flex flex-wrap gap-2 [--icon-cutout:var(--color-ink-900)]">
+              {contact.socials.map((s) => (
+                <li key={s.id}>
+                  <a
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={s.label}
+                    className="grid size-10 place-items-center border border-white/15 text-white/90 transition-colors duration-300 hover:border-accent hover:text-brass-400"
+                  >
+                    <Icon name={s.id} size={18} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
     </div>
   )
 }
 
 /**
- * "Let’s talk about home" (`#contact`, the reference's "Let’s Talk" panel). Its button
+ * Right panel of the pre-footer contact band ("Let’s talk about home"). Its button
  * opens the shared enquiry dialog, so the site has one enquiry form, not two.
  */
 function TalkPanel() {
   const { register } = footer.band
 
   return (
-    <section id={anchors.contact} aria-labelledby="register-title" className={`bg-ink-800 ${panel}`}>
-      <h2 id="register-title" className={panelTitle}>
-        {register.title}
-      </h2>
-      <GetInTouchButton className="btn-pill mt-[1.875rem] [--pill-color:var(--color-accent)] [--pill-hover-fg:var(--color-ink-950)]">
-        {register.button}
-      </GetInTouchButton>
-      <p className="mx-auto mt-5 max-w-[26rem] text-xs leading-5 text-white/60">{register.note}</p>
-    </section>
+    <div className={`bg-ink-800 ${bandPanel}`}>
+      <div className="mx-auto flex h-full w-full max-w-[31rem] flex-col justify-between">
+        <div>
+          <div className="flex items-center justify-between gap-4">
+            <p className={bandKicker}>
+              <span aria-hidden="true" className="h-px w-6 bg-accent" />
+              {register.kicker}
+            </p>
+            <Icon name="sparkle" size={24} strokeWidth={1.2} className="animate-spin-slow text-accent/80" />
+          </div>
+          <h2 id="register-title" className={bandTitle}>
+            {register.title}
+          </h2>
+          <span aria-hidden="true" className="mt-6 block h-[2px] w-12 bg-accent" />
+          <p className="mt-5 max-w-[28rem] text-sm leading-[1.8] text-white/75">{register.text}</p>
+        </div>
+
+        <div className="mt-9 border-t border-white/10 pt-7">
+          <GetInTouchButton className="btn-pill min-h-[2.875rem] px-8 [--pill-color:var(--color-accent)] [--pill-hover-fg:var(--color-ink-950)]">
+            {register.button}
+          </GetInTouchButton>
+          <p className="mt-4 max-w-[26rem] text-xs leading-5 text-white/60">{register.note}</p>
+        </div>
+      </div>
+    </div>
   )
 }
 
@@ -82,10 +171,10 @@ export function SiteFooter() {
 
   return (
     <footer className="text-white">
-      <div className="grid lg:grid-cols-2">
-        <FollowPanel />
+      <section id={anchors.contact} aria-labelledby="footer-contact-title" className="grid border-b border-white/10 lg:grid-cols-2">
+        <ContactPanel />
         <TalkPanel />
-      </div>
+      </section>
 
       <div className="bg-ink-950">
         <div className="container-page py-[2.625rem] lg:py-[4.375rem]">

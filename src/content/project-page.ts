@@ -21,7 +21,6 @@ export const projectLabels = {
   discover: (name: string) => `Discover ${name}`,
   factsTitle: 'At a glance',
   visualisation: 'Design visualisation',
-  planned: 'Planned',
   residences: {
     tabsLabel: 'Residence types',
     home: 'The home',

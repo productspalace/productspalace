@@ -1,4 +1,4 @@
-import { projectAnchors, projectLabels } from '../../content/project-page'
+import { projectAnchors } from '../../content/project-page'
 import type { Project } from '../../content/projects'
 import { revealDelay } from '../../lib/reveal'
 import { AssetImage } from '../ui/AssetImage'
@@ -6,7 +6,7 @@ import { ImageCaption } from '../ui/ImageLabel'
 import { SectionHeading } from '../ui/SectionHeading'
 
 /**
- * Life at the development: each planned amenity paired with the life it is meant to
+ * Life at the development: each amenity paired with the life it is meant to
  * make possible (replaces the reference's icon grid). A dark band for contrast after
  * two light sections; the image stays in view beside the list from 1024 px. No
  * amenity shows an image unless it genuinely depicts that amenity.
@@ -14,7 +14,6 @@ import { SectionHeading } from '../ui/SectionHeading'
 export function ProjectLifestyle({ project }: { project: Project }) {
   const life = project.lifestyle
   if (!life || life.amenities.length === 0) return null
-  const planned = project.status === 'planned'
   return (
     <section id={projectAnchors.life} className="theme-dark section">
       <div className="container-page">
@@ -43,11 +42,6 @@ export function ProjectLifestyle({ project }: { project: Project }) {
                     {String(i + 1).padStart(2, '0')}
                   </span>
                   {a.name}
-                  {planned && (
-                    <span className="rounded-full border border-line-strong px-3 py-1 text-[0.625rem] tracking-[0.14em] text-fg-muted">
-                      {projectLabels.planned}
-                    </span>
-                  )}
                 </p>
                 <h3 className="mt-4 font-display text-[1.875rem] leading-[1.15] font-light tracking-[-0.015em] md:text-[2.375rem]">{a.headline}</h3>
                 <p className="mt-4 max-w-[36rem] leading-[1.8] text-fg-muted">{a.text}</p>

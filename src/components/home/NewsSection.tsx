@@ -69,10 +69,12 @@ export function NewsSection() {
               </div>
 
               <div className="py-8 md:py-[2.2rem]" data-reveal="up" style={revealDelay(300)}>
-                <p className="mb-5 flex items-center gap-3 text-[0.8125rem] font-bold tracking-[0.08em] text-accent-ink uppercase">
-                  <span aria-hidden="true" className="h-px w-6 bg-accent" />
-                  {project.statusLabel}
-                </p>
+                {project.statusLabel && (
+                  <p className="mb-5 flex items-center gap-3 text-[0.8125rem] font-bold tracking-[0.08em] text-accent-ink uppercase">
+                    <span aria-hidden="true" className="h-px w-6 bg-accent" />
+                    {project.statusLabel}
+                  </p>
+                )}
                 <h3
                   id="featured-project-name"
                   className="font-display text-[2.6875rem] leading-[1.1] font-normal tracking-[-0.02em] text-fg md:text-[2.75rem] lg:text-[clamp(2.75rem,4.4vw,4.25rem)]"
@@ -88,10 +90,17 @@ export function NewsSection() {
                       <dd className="text-base leading-normal font-semibold text-fg">{project.residenceSummary}</dd>
                     </div>
                   )}
-                  <div>
-                    <dt className="mb-2.5 text-xs font-semibold tracking-[0.1em] text-fg-subtle uppercase">{firstAddress.detailLabels.status}</dt>
-                    <dd className="text-base leading-normal font-semibold text-fg">{project.statusLabel}</dd>
-                  </div>
+                  {project.statusLabel ? (
+                    <div>
+                      <dt className="mb-2.5 text-xs font-semibold tracking-[0.1em] text-fg-subtle uppercase">{firstAddress.detailLabels.status}</dt>
+                      <dd className="text-base leading-normal font-semibold text-fg">{project.statusLabel}</dd>
+                    </div>
+                  ) : project.type ? (
+                    <div>
+                      <dt className="mb-2.5 text-xs font-semibold tracking-[0.1em] text-fg-subtle uppercase">{firstAddress.detailLabels.type}</dt>
+                      <dd className="text-base leading-normal font-semibold text-fg">{project.type}</dd>
+                    </div>
+                  ) : null}
                 </dl>
                 <a
                   href={firstAddress.cta.href}

@@ -70,7 +70,7 @@ function HeroFilm() {
   )
 }
 
-/** Planned facts about the first address, desktop only (the reference's stats bar). */
+/** Key facts about the first address, desktop only (the reference's stats bar). */
 function HeroHighlights() {
   const { caption, items } = hero.highlights
   return (

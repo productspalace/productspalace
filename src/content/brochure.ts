@@ -2,7 +2,7 @@ export const brochureCopy = {
   kicker: 'Explore Serenova',
   title: 'Get the Serenova Brochure',
   intro:
-    'Discover more about Serenova, its thoughtfully planned residences, considered amenities and the lifestyle envisioned for its community.',
+    'Discover more about Serenova, its thoughtfully designed residences, considered amenities and the lifestyle envisioned for its community.',
   submit: 'Send Me the Brochure',
   sending: 'Sending...',
   privacy: 'We’ll use your details to send the Serenova brochure.',

@@ -22,7 +22,7 @@ export function renderSerenovaBrochureEmail({ fullName, brochureUrl }: { fullNam
             <p style="margin:0 0 18px;font-size:16px;line-height:1.75;">Hello ${name},</p>
             <p style="margin:0 0 16px;font-size:16px;line-height:1.75;">Thank you for your interest in Serenova.</p>
             <p style="margin:0 0 16px;font-size:16px;line-height:1.75;">We're pleased to share the Serenova brochure with you.</p>
-            <p style="margin:0 0 16px;font-size:16px;line-height:1.75;">Inside, you'll find more about the thoughtfully planned residences, considered amenities and the lifestyle envisioned for this residential community.</p>
+            <p style="margin:0 0 16px;font-size:16px;line-height:1.75;">Inside, you'll find more about the thoughtfully designed residences, considered amenities and the lifestyle envisioned for this residential community.</p>
             <p style="margin:0 0 28px;font-size:16px;line-height:1.75;">We hope it gives you a clearer picture of what makes Serenova a place to call home.</p>
             <table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center" style="margin:0 auto 30px;">
               <tr><td align="center" bgcolor="#1c1a17" style="background-color:#1c1a17;">
@@ -42,7 +42,7 @@ export function renderSerenovaBrochureEmail({ fullName, brochureUrl }: { fullNam
   </body>
 </html>`
 
-  const text = `PRODUCTS PALACE\nLuxury, for a purpose.\n\nA closer look at Serenova.\n\nHello ${fullName},\n\nThank you for your interest in Serenova.\n\nWe're pleased to share the Serenova brochure with you.\n\nInside, you'll find more about the thoughtfully planned residences, considered amenities and the lifestyle envisioned for this residential community.\n\nWe hope it gives you a clearer picture of what makes Serenova a place to call home.\n\nDownload Serenova Brochure: ${brochureUrl}\n\nIf you have any questions or would like to learn more about Serenova, our team would be pleased to hear from you.\n\nWarm regards,\nProducts Palace\n\nLuxury, for a purpose.`
+  const text = `PRODUCTS PALACE\nLuxury, for a purpose.\n\nA closer look at Serenova.\n\nHello ${fullName},\n\nThank you for your interest in Serenova.\n\nWe're pleased to share the Serenova brochure with you.\n\nInside, you'll find more about the thoughtfully designed residences, considered amenities and the lifestyle envisioned for this residential community.\n\nWe hope it gives you a clearer picture of what makes Serenova a place to call home.\n\nDownload Serenova Brochure: ${brochureUrl}\n\nIf you have any questions or would like to learn more about Serenova, our team would be pleased to hear from you.\n\nWarm regards,\nProducts Palace\n\nLuxury, for a purpose.`
 
   return { html, text }
 }
