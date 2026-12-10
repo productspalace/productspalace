@@ -1,51 +1,84 @@
+import type { CSSProperties } from 'react'
 import { aboutAnchors, aboutHero } from '../../content/about'
+import { PARALLAX_LAYER, useParallax } from '../../hooks/useParallax'
 import { revealDelay } from '../../lib/reveal'
-import { AssetImage } from '../ui/AssetImage'
-import { SocialRail } from '../ui/SocialRail'
+
+type FocalStyle = CSSProperties & {
+  '--img-pos-mobile'?: string
+  '--img-pos-desktop'?: string
+}
 
 /**
- * About hero (reference: inner-page banner). A darkened photograph with kicker,
- * display headline and a short paragraph, left-aligned on the page container; the
- * "Follow us" rail sits on the right from md. 666px tall on desktop (under the
- * transparent header), ~420–470px below 1200px (under the fixed mobile bar).
- * Text rises in (fadeInUp, 400ms) once the loader has gone.
+ * Section 01 — About hero.
+ * Follows the timeline hero composition while using Products Palace's site-wide
+ * typography (kicker, Newsreader light display scale, text-lead), warm ink scrims,
+ * container-page alignment, and square button primitives.
  */
 export function AboutHero() {
+  const parallaxRef = useParallax<HTMLDivElement>()
+  const { eyebrow, headlineLines, subtitle, cta, image } = aboutHero
+
+  const focalStyle: FocalStyle = {
+    '--img-pos-mobile': image.mobilePosition ?? image.position ?? '55% 50%',
+    '--img-pos-desktop': image.position ?? '56% 50%',
+  }
+
   return (
     <section
       id={aboutAnchors.top}
-      aria-labelledby="about-title"
-      className="relative isolate flex min-h-[26rem] flex-col justify-end overflow-hidden bg-ink-950 text-white md:min-h-[28rem] lg:min-h-[29rem] xl:min-h-[41.625rem]"
+      aria-labelledby="about-hero-title"
+      className="relative isolate flex min-h-[30rem] flex-col justify-center overflow-hidden bg-ink-950 text-white md:min-h-[36rem] lg:min-h-[40rem] xl:min-h-[46rem]"
     >
-      <AssetImage
-        asset={aboutHero.image}
-        decorative
-        loading="eager"
-        fetchPriority="high"
-        className="absolute inset-0 -z-20 size-full object-cover"
-      />
-      {/* Even darkening (reference ~55%), deepened on the text side and under the transparent header */}
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-ink-950/50" />
+      <div ref={parallaxRef} aria-hidden="true" className={`${PARALLAX_LAYER} -z-20`}>
+        <img
+          src={image.src}
+          alt=""
+          width={image.width}
+          height={image.height}
+          loading="eager"
+          fetchPriority="high"
+          decoding="async"
+          style={focalStyle}
+          className="img-focal size-full object-cover"
+        />
+      </div>
+
+      {/* Site-standard warm ink scrims for transparent header and text legibility */}
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-ink-950/45" />
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-[linear-gradient(to_right,rgb(15_13_10/0.45),rgb(15_13_10/0)_70%),linear-gradient(to_bottom,rgb(15_13_10/0.35),rgb(15_13_10/0)_30%)]"
+        className="absolute inset-0 -z-10 bg-[linear-gradient(to_right,rgb(15_13_10/0.78)_0%,rgb(15_13_10/0.42)_52%,rgb(15_13_10/0.08)_100%),linear-gradient(to_bottom,rgb(15_13_10/0.5)_0%,rgb(15_13_10/0)_28%,rgb(15_13_10/0)_65%,rgb(15_13_10/0.45)_100%)]"
       />
 
-      <SocialRail className="top-[22%] right-6 xl:top-[50%] xl:right-11" />
-
-      <div className="container-page pt-24 pb-14 md:pb-[4.5rem] xl:pt-60 xl:pb-[7.5rem]">
-        <div data-reveal="up" style={revealDelay(400)}>
-          <p className="kicker mb-5 text-brass-400 md:mb-7">{aboutHero.kicker}</p>
+      <div className="container-page py-20 md:py-24 xl:pt-44 xl:pb-28">
+        <div data-reveal="up" style={revealDelay(250)}>
+          <p className="kicker mb-5 text-brass-400 md:mb-7">{eyebrow}</p>
           <h1
-            id="about-title"
-            className="max-w-[11em] font-display text-[clamp(2.5rem,1.2rem+4.4vw,5rem)] leading-[1.02] font-light tracking-[-0.02em] text-balance"
+            id="about-hero-title"
+            className="type-display max-w-[12em] text-white"
           >
-            {aboutHero.title}
+            {headlineLines[0]}
+            <br />
+            {headlineLines[1]}
           </h1>
         </div>
-        <p data-reveal="up" style={revealDelay(400)} className="mt-6 max-w-[31.25rem] leading-[1.62] text-white/80 md:mt-7">
-          {aboutHero.text}
+
+        <p
+          data-reveal="up"
+          style={revealDelay(360)}
+          className="mt-6 max-w-[31rem] text-lead leading-[1.6] text-white/85 md:mt-7"
+        >
+          {subtitle}
         </p>
+
+        <div data-reveal="up" style={revealDelay(460)} className="mt-8 md:mt-9">
+          <a
+            href={cta.href}
+            className="btn min-h-[3.125rem] border-brass-400/75 text-white hover:border-accent hover:bg-accent hover:text-accent-fg"
+          >
+            {cta.label}
+          </a>
+        </div>
       </div>
     </section>
   )

@@ -1,34 +1,45 @@
+import { useMemo, useRef } from 'react'
+import '../styles/about.css'
 import { AboutCTA } from '../components/about/AboutCTA'
 import { AboutHero } from '../components/about/AboutHero'
-import { FirstAddress } from '../components/about/FirstAddress'
-import { OurBelief } from '../components/about/OurBelief'
-import { OurPeople } from '../components/about/OurPeople'
-import { OurPromise } from '../components/about/OurPromise'
-import { OurPurpose } from '../components/about/OurPurpose'
-import { OurStory } from '../components/about/OurStory'
+import { ExperienceChapter } from '../components/about/ExperienceChapter'
+import { PhotoCredits } from '../components/about/PhotoCredits'
+import { SelectedExperienceIntro } from '../components/about/SelectedExperienceIntro'
+import { TimelineNav } from '../components/about/TimelineNav'
+import { timelineChapters } from '../content/about'
+import { useAboutTimelineScroll } from '../hooks/useAboutTimeline'
 
 /**
- * Section order follows the reference About page (banner → intro split → second
- * split → grey band of statements and values → closing quote), extended with the
- * promise and first-address sections the brand story needs. Each section carries
- * one step of the story (see docs/about-page-content.md):
- * hero (recognition) → our story (understanding) → our belief (connection) →
- * purpose (connection) → the lives we design around (imagination) → our promise
- * (reassurance) → our first address (trust) → closing (action).
+ * Redesigned About page following the Products Palace Project Timeline blueprint:
+ * hero → selected experience intro → sticky category rail with continuous progress →
+ * seven scrollytelling experience chapters (water & pipelines through pools & outdoor
+ * spaces) → archival photo credits → dark closing CTA above the shared SiteFooter.
  */
 export function AboutPage() {
+  const timelineRef = useRef<HTMLDivElement>(null)
+  const chapterIds = useMemo(() => timelineChapters.map((chapter) => chapter.id), [])
+  const { activeChapter, progress } = useAboutTimelineScroll(timelineRef, chapterIds)
+
   return (
-    <>
+    <div className="about-timeline-page">
       <AboutHero />
-      <OurStory />
-      <OurBelief />
-      <div className="bg-surface-alt">
-        <OurPurpose />
-        <OurPeople />
+      <SelectedExperienceIntro />
+      <div>
+        <TimelineNav
+          chapters={timelineChapters}
+          activeChapter={activeChapter}
+          progress={progress}
+        />
+
+        <div ref={timelineRef} className="container-page">
+          {timelineChapters.map((chapter) => (
+            <ExperienceChapter key={chapter.id} chapter={chapter} />
+          ))}
+        </div>
       </div>
-      <OurPromise />
-      <FirstAddress />
+
+      <PhotoCredits />
       <AboutCTA />
-    </>
+    </div>
   )
 }

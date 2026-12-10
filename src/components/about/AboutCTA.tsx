@@ -1,42 +1,60 @@
+import { useRef } from 'react'
 import { aboutAnchors, aboutClosing } from '../../content/about'
-import { revealDelay } from '../../lib/reveal'
-import { GetInTouchButton } from '../enquiry/GetInTouchButton'
-import { Icon } from '../ui/Icon'
-import { Highlight } from '../ui/SectionHeading'
+import { gsap, MOTION_OK, useGSAP } from '../../lib/gsap'
 
 /**
- * Closing (reference: "commitment" block). Large pale quote glyph top-left, a
- * centred H2 with one highlighted phrase, an italic passage (the invitation that
- * closes the brand story), a tracked brass signature with the tagline under it,
- * then the call to action. The reference attributes its quote to an executive;
- * here the words are the brand's own, so the signature is the brand.
+ * Section 07 — Closing section.
+ * Uses the site's `theme-dark` espresso surface, `kicker`, `type-h2`,
+ * `container-page`, `section` spacing and primary `btn btn-primary` button
+ * while preserving the reference's horizontal closing composition.
  */
 export function AboutCTA() {
-  const [before, word, after] = aboutClosing.title
+  const sectionRef = useRef<HTMLElement>(null)
+  const { eyebrow, headline, subtext, cta } = aboutClosing
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia()
+      mm.add(MOTION_OK, () => {
+        gsap.from('[data-closing-reveal]', {
+          y: 22,
+          autoAlpha: 0,
+          duration: 0.75,
+          stagger: 0.1,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity,visibility',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top 86%',
+            once: true,
+          },
+        })
+      })
+      return () => mm.revert()
+    },
+    { scope: sectionRef },
+  )
+
   return (
-    <section id={aboutAnchors.closing} aria-labelledby="closing-title" className="relative overflow-hidden bg-white pt-28 pb-24 md:pt-[7.8rem] md:pb-28">
-      <Icon
-        name="quote"
-        aria-hidden="true"
-        className="pointer-events-none absolute top-8 left-[max(var(--spacing-gutter),calc((100vw-var(--container-page))/2))] size-16 text-stone-100 md:top-14 md:size-36"
-      />
-      <div className="relative container-page text-center">
-        <h2 id="closing-title" data-reveal="up" style={revealDelay(400)} className="type-h2 mx-auto max-w-[16em]">
-          {before}
-          <Highlight>{word}</Highlight>
-          {after}
-        </h2>
-        <figure data-reveal="up" style={revealDelay(400)} className="mx-auto mt-6 max-w-[68.75rem]">
-          <blockquote>
-            <p className="font-display text-[1.25rem] leading-[1.55] font-light text-ink-800 italic md:text-[1.5rem]">“{aboutClosing.quote}”</p>
-          </blockquote>
-          <figcaption className="mt-10">
-            <span className="block text-base font-medium tracking-[0.3em] text-accent-ink uppercase">{aboutClosing.signature}</span>
-            <span className="mt-2 block font-display text-[0.9375rem] text-fg-muted italic">{aboutClosing.tagline}</span>
-          </figcaption>
-        </figure>
-        <div data-reveal="up" style={revealDelay(500)} className="mt-11">
-          <GetInTouchButton className="btn btn-ink">{aboutClosing.cta.label}</GetInTouchButton>
+    <section
+      ref={sectionRef}
+      id={aboutAnchors.closing}
+      aria-labelledby="about-closing-title"
+      className="theme-dark section border-b border-white/10"
+    >
+      <div className="container-page flex flex-col items-start justify-between gap-8 md:flex-row md:items-end">
+        <div data-closing-reveal className="max-w-[38rem]">
+          <p className="kicker mb-5 text-brass-400 md:mb-6">{eyebrow}</p>
+          <h2 id="about-closing-title" className="type-h2 text-white">
+            {headline}
+          </h2>
+          <p className="mt-5 max-w-[32rem] leading-[1.75] text-fg-muted">{subtext}</p>
+        </div>
+
+        <div data-closing-reveal className="flex-none">
+          <a href={cta.href} className="btn btn-primary min-h-[3.125rem] hover:text-white">
+            {cta.label}
+          </a>
         </div>
       </div>
     </section>

@@ -169,7 +169,7 @@ export const aboutImages = {
   story: img('about-story', 'hero/hero-01.jpg', 'A home lit warmly at dusk, with the lights already on inside', 1920, 1080, '40% center'),
   belief: img('about-belief', 'about/lifestyle-02.jpg', 'A calm bedroom made up for a good night’s rest', 720, 600),
   /** Decorative backdrop of the promise band, under a deep ink tint. */
-  promise: img('about-promise', 'projects/project-03.jpg', 'Neighbouring homes with balconies', 1400, 1220),
+  promise: img('about-promise', 'projects/project-03.jpg', 'Neighboring homes with balconies', 1400, 1220),
 }
 
 /** "The lives we design around", one image per household (same order as `theLives.households` in about.ts). */

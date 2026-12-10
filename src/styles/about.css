@@ -1,0 +1,308 @@
+/* ==========================================================================
+   About page — Timeline & scrollytelling layout primitives.
+   Uses the site-wide design tokens from theme.css & utilities.css
+   (palette, Newsreader/Manrope typography, spacing-section, container-page,
+   radius-card) so the About page matches the Homepage and Projects pages.
+   ========================================================================== */
+
+.about-timeline-page {
+  /* Matches SiteHeader's fixed bar heights: 90px (<1200px), 64px (>=1200px). */
+  --about-head: var(--spacing-header-mobile);
+  --about-rail: 3.25rem;
+
+  background-color: var(--color-surface);
+  color: var(--color-fg);
+}
+
+@media (min-width: 48rem) {
+  .about-timeline-page {
+    --about-rail: 3.625rem;
+  }
+}
+
+@media (min-width: 75rem) {
+  .about-timeline-page {
+    --about-head: var(--spacing-header-sticky);
+  }
+}
+
+/* ---------- Section 03 — Sticky Timeline Navigation ---------- */
+.about-archive-nav {
+  position: sticky;
+  top: var(--about-head);
+  z-index: 30;
+  background-color: var(--color-surface);
+  border-block: 1px solid var(--color-line);
+}
+
+.about-chapter-nav {
+  display: flex;
+  align-items: stretch;
+  gap: 1.25rem;
+  min-height: var(--about-rail);
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.about-chapter-nav::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 64rem) {
+  .about-chapter-nav {
+    gap: clamp(1.25rem, 2vw, 2.25rem);
+  }
+}
+
+.about-chapter-nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  padding-block: 0.9375rem;
+  border-bottom: 2px solid transparent;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--color-fg-muted);
+  white-space: nowrap;
+  transition:
+    color 220ms var(--ease-luxe),
+    border-color 220ms var(--ease-luxe);
+}
+
+@media (min-width: 48rem) {
+  .about-chapter-nav-link {
+    font-size: 0.875rem;
+  }
+}
+
+.about-chapter-nav-link:hover {
+  color: var(--color-fg);
+}
+
+.about-chapter-nav-link[aria-current="location"] {
+  color: var(--color-fg);
+  font-weight: 600;
+  border-bottom-color: var(--color-accent);
+}
+
+.about-overall-track {
+  height: 2px;
+  width: 100%;
+  background-color: var(--color-line);
+  overflow: hidden;
+}
+
+.about-overall-fill {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background-color: var(--color-accent);
+  transform-origin: left center;
+  transform: scaleX(var(--timeline-progress, 0));
+  transition: transform 90ms linear;
+}
+
+/* ---------- Chapters & Scrollytelling Sequence ---------- */
+.about-chapter {
+  padding-block: var(--spacing-section);
+  border-bottom: 1px solid var(--color-line);
+  scroll-margin-top: calc(var(--about-head) + var(--about-rail) + 1rem);
+}
+
+.about-chapter:last-of-type {
+  border-bottom: 0;
+}
+
+.about-sequence {
+  display: block;
+}
+
+@media (min-width: 48rem) {
+  .about-sequence {
+    display: grid;
+    grid-template-columns: minmax(0, 3.2fr) minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 4rem);
+    align-items: start;
+  }
+}
+
+/* Sticky visual stage */
+.about-stage-wrap {
+  position: sticky;
+  top: calc(var(--about-head) + var(--about-rail));
+  z-index: 10;
+  padding-top: 0.75rem;
+  padding-bottom: 0.625rem;
+  background-color: var(--color-surface);
+}
+
+.about-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background-color: var(--color-ink-950);
+}
+
+@media (min-width: 48rem) {
+  .about-stage-wrap {
+    top: calc(var(--about-head) + var(--about-rail) + 1.25rem);
+    z-index: 5;
+    padding-block: 0;
+    background-color: transparent;
+  }
+}
+
+.about-imageplane {
+  position: relative;
+  height: clamp(13rem, 36svh, 19rem);
+  width: 100%;
+  background-color: var(--color-ink-950);
+}
+
+@media (min-width: 48rem) {
+  .about-imageplane {
+    height: min(55svh, 35rem);
+    min-height: 18.5rem;
+  }
+}
+
+.about-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transform: scale(1.018);
+  transition:
+    opacity 550ms ease,
+    transform 800ms var(--ease-reveal);
+  will-change: opacity, transform;
+}
+
+.about-frame--active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.about-frame--contain {
+  object-fit: contain;
+  background-color: var(--color-ink-950);
+}
+
+.about-frame--cover {
+  object-fit: cover;
+}
+
+/* Bottom gradient caption, counter & controls (matches site overlay-scrim ink) */
+.about-frame-note {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 0.75rem;
+  padding: 2rem 1rem 0.75rem;
+  color: var(--color-white);
+  background: linear-gradient(transparent, rgb(15 13 10 / 0.85));
+}
+
+@media (min-width: 48rem) {
+  .about-frame-note {
+    padding: 2.5rem 1.25rem 1rem;
+  }
+}
+
+.about-frame-meter {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  width: 100%;
+  background-color: rgb(255 255 255 / 0.16);
+}
+
+.about-frame-meter-fill {
+  display: block;
+  height: 100%;
+  background-color: var(--color-accent);
+  transition: width 300ms var(--ease-luxe);
+}
+
+/* Right-hand editorial step track */
+.about-steps {
+  display: flex;
+  flex-direction: column;
+  margin-top: 1.25rem;
+}
+
+@media (min-width: 48rem) {
+  .about-steps {
+    margin-top: 0;
+  }
+}
+
+.about-step {
+  border-top: 1px solid var(--color-line);
+  padding-top: 1rem;
+  min-height: 21svh;
+  color: var(--color-fg-muted);
+  transition:
+    color 260ms var(--ease-luxe),
+    border-color 260ms var(--ease-luxe);
+}
+
+.about-step:last-child {
+  min-height: 39svh;
+}
+
+@media (min-width: 48rem) {
+  .about-step {
+    padding-top: 1.25rem;
+    min-height: 29svh;
+  }
+
+  .about-step:last-child {
+    min-height: 61svh;
+  }
+}
+
+.about-step:hover {
+  color: var(--color-fg);
+}
+
+.about-step--current {
+  color: var(--color-fg);
+  border-top-color: var(--color-accent);
+}
+
+.about-step-trigger {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-frame {
+    transform: none;
+    transition: none;
+  }
+
+  .about-step,
+  .about-step:last-child {
+    min-height: 0;
+    padding-block: 0.875rem;
+  }
+
+  .about-overall-fill,
+  .about-frame-meter-fill {
+    transition: none;
+  }
+}
