@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "test": "node --experimental-strip-types --test tests/brochure-request.test.mjs",
+    "test": "node --experimental-strip-types --test tests/brochure-request.test.mjs tests/contact-enquiry.test.mjs",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview"

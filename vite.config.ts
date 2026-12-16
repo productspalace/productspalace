@@ -125,10 +125,9 @@ function trailingSlash(): Plugin {
   }
 }
 
-/** Run the shared brochure handler behind Vite during local development. */
-function brochureApi(): Plugin {
-  const route = '/api/brochure-request'
-  let handleBrochureRequest: ((request: Request) => Promise<Response>) | undefined
+/** Run the shared API handlers behind Vite during local development. */
+function localApiRoutes(): Plugin {
+  const routes = new Map<string, (request: Request) => Promise<Response>>()
   const middleware: Connect.NextHandleFunction = (incoming, outgoing, next) => {
     let pathname: string
     try {
@@ -137,11 +136,8 @@ function brochureApi(): Plugin {
       next()
       return
     }
-    if (pathname !== route) {
-      next()
-      return
-    }
-    if (!handleBrochureRequest) {
+    const handler = routes.get(pathname)
+    if (!handler) {
       next()
       return
     }
@@ -159,8 +155,8 @@ function brochureApi(): Plugin {
         init.duplex = 'half'
       }
 
-      const request = new Request(new URL(incoming.url ?? route, 'http://localhost'), init)
-      const response = await handleBrochureRequest(request)
+      const request = new Request(new URL(incoming.url ?? pathname, 'http://localhost'), init)
+      const response = await handler(request)
       const body = Buffer.from(await response.arrayBuffer())
 
       outgoing.statusCode = response.status
@@ -170,12 +166,18 @@ function brochureApi(): Plugin {
   }
 
   return {
-    name: 'brochure-api-dev',
+    name: 'local-api-routes-dev',
     configureServer: async (server) => {
-      const api = await server.ssrLoadModule('/api/brochure-request.ts') as {
-        handleBrochureRequest: (request: Request) => Promise<Response>
-      }
-      handleBrochureRequest = api.handleBrochureRequest
+      const [brochureApiModule, contactApiModule] = await Promise.all([
+        server.ssrLoadModule('/api/brochure-request.ts') as Promise<{
+          handleBrochureRequest: (request: Request) => Promise<Response>
+        }>,
+        server.ssrLoadModule('/api/contact-enquiry.ts') as Promise<{
+          handleContactEnquiry: (request: Request) => Promise<Response>
+        }>,
+      ])
+      routes.set('/api/brochure-request', brochureApiModule.handleBrochureRequest)
+      routes.set('/api/contact-enquiry', contactApiModule.handleContactEnquiry)
       server.middlewares.use(middleware)
     },
   }
@@ -188,6 +190,9 @@ const serverEnvNames = [
   'BROCHURE_REPLY_TO',
   'SERENOVA_BROCHURE_URL',
   'BROCHURE_ALLOWED_ORIGINS',
+  'CONTACT_FROM_EMAIL',
+  'CONTACT_RECIPIENT_EMAIL',
+  'CONTACT_ALLOWED_ORIGINS',
 ] as const
 
 export default defineConfig(({ mode }) => {
@@ -199,7 +204,7 @@ export default defineConfig(({ mode }) => {
   }
 
   return {
-    plugins: [htmlPartials(), trailingSlash(), brochureApi(), react(), tailwindcss()],
+    plugins: [htmlPartials(), trailingSlash(), localApiRoutes(), react(), tailwindcss()],
     build: {
       rollupOptions: { input: pages },
     },

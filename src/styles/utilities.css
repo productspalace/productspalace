@@ -632,6 +632,16 @@
   &:disabled {
     opacity: 0.6;
   }
+
+  &:is(select) {
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: none;
+  }
+
+  &:is(select)::picker-icon {
+    display: none;
+  }
 }
 
 /* Small tracked label above a field. */

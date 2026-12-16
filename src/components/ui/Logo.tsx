@@ -25,6 +25,8 @@ const logoSizes = {
   compact: { lockup: 'w-[6.875rem] md:w-[7.75rem]', mark: 'h-9' },
   /** Footer brand column: mark 48 px. */
   footer: { lockup: 'w-[9.5rem]', mark: 'h-12' },
+  /** Modal header (Get in Touch dialog): balanced lock-up on white card. */
+  modal: { lockup: 'w-[8.25rem] sm:w-[9.5rem]', mark: 'h-9' },
 } as const
 
 export type LogoSize = keyof typeof logoSizes

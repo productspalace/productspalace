@@ -138,7 +138,10 @@ export function GetInTouchModal({ request, onClosed }: { request: EnquiryRequest
           if (pressStartedOutside.current && e.target === e.currentTarget) requestClose()
         }}
       >
-        <div ref={panelRef} className="relative w-full max-w-[47.5rem] rounded-card bg-white shadow-[0_2rem_4rem_-1.5rem_rgb(15_13_10/0.45)]">
+        <div
+          ref={panelRef}
+          className="relative w-full max-w-[47.5rem] rounded-card border border-line border-t-[3px] border-t-accent bg-white shadow-[0_2rem_4rem_-1.5rem_rgb(15_13_10/0.45)]"
+        >
           {/* Zero-height sticky rail: the close button stays in reach while a long form scrolls. */}
           <div className="sticky top-0 z-10 flex h-0 justify-end pr-3 sm:pr-4">
             <button
